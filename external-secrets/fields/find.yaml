@@ -1,0 +1,80 @@
+# dataFrom find: every secret under shop/ whose path matches a pattern, whose custom metadata
+# carries tags, or that sits under one folder; and a find that matches nothing.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: apis
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - find:
+      path: shop
+      name:
+        regexp: "^shop/.*/api$"
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: orders
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - find:
+      path: shop
+      tags:
+        team: orders
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: orders-db
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - find:
+      path: shop
+      tags:
+        team: orders
+        tier: db
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mail
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - find:
+      path: shop/mail
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: nothing
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - find:
+      path: shop
+      name:
+        regexp: "^nothing-is-called-this$"

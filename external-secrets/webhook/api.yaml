@@ -1,0 +1,18 @@
+# One field: the token of team-a/api.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: api
+  namespace: team-a
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: lab-backend
+  target:
+    name: api
+  data:
+  - secretKey: token
+    remoteRef:
+      key: team-a/api
+      property: token

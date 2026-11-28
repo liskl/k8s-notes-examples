@@ -1,0 +1,55 @@
+# Chapter 14: three ExternalSecrets that refresh every 10 seconds, each on one of the day-two stores, so
+# that a failure shows within seconds. Each writes the shop's database password into a Secret of its own.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: tick-active
+  namespace: shop
+spec:
+  refreshInterval: 10s
+  secretStoreRef:
+    kind: SecretStore
+    name: day2-active
+  target:
+    name: tick-active
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: tick-any
+  namespace: shop
+spec:
+  refreshInterval: 10s
+  secretStoreRef:
+    kind: SecretStore
+    name: day2-any
+  target:
+    name: tick-any
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: tick-cluster
+  namespace: shop
+spec:
+  refreshInterval: 10s
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: day2-cluster
+  target:
+    name: tick-cluster
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password

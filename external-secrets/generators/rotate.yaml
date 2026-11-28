@@ -1,0 +1,50 @@
+# The same ClusterGenerator, three ways: a new value at every refresh (10 s), a value made once
+# (refreshPolicy: CreatedOnce), and a value never refreshed (refreshInterval: 0s).
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: rolling
+  namespace: shop
+spec:
+  refreshInterval: 10s
+  target:
+    name: rolling
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: ClusterGenerator
+        name: password
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: once
+  namespace: shop
+spec:
+  refreshInterval: 10s
+  refreshPolicy: CreatedOnce
+  target:
+    name: once
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: ClusterGenerator
+        name: password
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: never
+  namespace: shop
+spec:
+  refreshInterval: 0s
+  target:
+    name: never
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: ClusterGenerator
+        name: password

@@ -1,0 +1,8 @@
+{
+  "db": {"host": "pg.shop.svc.cluster.local", "port": 5432, "opts": {"sslmode": "require"}},
+  "feature.flag": "on",
+  "list": ["blue", "green"],
+  "retries": 3,
+  "debug": false,
+  "empty": null
+}

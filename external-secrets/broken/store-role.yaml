@@ -1,0 +1,28 @@
+# The shop's store with a role OpenBao does not have: shopp.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-reader
+  namespace: shop
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: openbao
+  namespace: shop
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: shopp
+          serviceAccountRef:
+            name: openbao-reader

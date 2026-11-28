@@ -1,0 +1,24 @@
+# The shop's store with its caProvider left out: nothing tells the operator which CA signed OpenBao.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-reader
+  namespace: shop
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: openbao
+  namespace: shop
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: shop
+          serviceAccountRef:
+            name: openbao-reader

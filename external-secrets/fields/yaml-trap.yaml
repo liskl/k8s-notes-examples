@@ -1,0 +1,11 @@
+# YAML 1.1 reads an unquoted n as false: the key below is not the string "n".
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: trap
+  namespace: shop
+spec:
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  data:
+  - secretKey: n
+    remoteRef: {key: shop/own, property: password}

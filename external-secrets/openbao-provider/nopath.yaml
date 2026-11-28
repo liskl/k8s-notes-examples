@@ -1,0 +1,21 @@
+# The openBao store with no path. The vault provider would take the mount from the key's first
+# part; this one looks for a mount named "kv".
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: bao-nopath
+  namespace: billing
+spec:
+  provider:
+    openBao:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        kubernetes:
+          path: kubernetes
+          role: billing-ob
+          serviceAccountRef:
+            name: openbao-reader

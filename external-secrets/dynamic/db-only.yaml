@@ -1,0 +1,44 @@
+# Field Guide 10, chapter 10: the same, naming a ServiceAccount that exists only in the namespace
+# db.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: db-only
+  namespace: db
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: VaultDynamicSecret
+metadata:
+  name: db-only
+  namespace: shop
+spec:
+  path: database/creds/orders
+  provider:
+    server: https://openbao-active.openbao.svc.cluster.local:8200
+    caProvider:
+      type: ConfigMap
+      name: openbao-ca
+      key: ca.crt
+    auth:
+      kubernetes:
+        mountPath: kubernetes
+        role: orders-db
+        serviceAccountRef:
+          name: db-only
+          namespace: db
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db-only
+  namespace: shop
+spec:
+  refreshInterval: 10m
+  target:
+    name: db-only
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: VaultDynamicSecret
+        name: db-only

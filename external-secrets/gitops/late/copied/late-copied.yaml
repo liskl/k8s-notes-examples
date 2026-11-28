@@ -1,0 +1,22 @@
+# Chapter 13: the same, for the Kustomization with the widely copied expressions.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: late-copied
+  namespace: shop
+spec:
+  refreshInterval: 30s
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    name: late-copied
+    template:
+      metadata:
+        labels:
+          app.kubernetes.io/part-of: shop
+  data:
+  - secretKey: key
+    remoteRef:
+      key: shop/api
+      property: key

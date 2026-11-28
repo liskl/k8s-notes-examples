@@ -1,0 +1,19 @@
+# Field Guide 10, chapter 11: the Secret app, one key from secret/shop/app in OpenBao. A value that
+# changes is what this chapter follows, from OpenBao to the Pod.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: app
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: app
+  data:
+  - secretKey: token
+    remoteRef:
+      key: shop/app
+      property: token

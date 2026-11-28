@@ -1,0 +1,19 @@
+# Billing asks the ClusterSecretStore for the shop's database password. The store logs in as the
+# platform, and the platform's policy reads secret/shared/* only, so OpenBao answers 403.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: shop-db
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    name: shop-db
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password

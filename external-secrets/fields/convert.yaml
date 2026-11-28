@@ -1,0 +1,31 @@
+# conversionStrategy: field names a Secret cannot have as keys (a space, a slash), turned into names
+# it can.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: odd-default
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - extract:
+      key: shop/odd
+      conversionStrategy: Default
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: odd-unicode
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - extract:
+      key: shop/odd
+      conversionStrategy: Unicode

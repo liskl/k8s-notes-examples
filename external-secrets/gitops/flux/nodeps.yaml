@@ -1,0 +1,43 @@
+# Chapter 13, the second wrong way: the same three folders as the layers, in three Kustomizations, but
+# with no dependsOn and no wait. Each is tried at once, and again every 5 seconds until it applies.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: nd-operator
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 5s
+  sourceRef:
+    kind: GitRepository
+    name: examples
+  path: ./external-secrets/gitops/operator
+  prune: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: nd-stores
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 5s
+  sourceRef:
+    kind: GitRepository
+    name: examples
+  path: ./external-secrets/gitops/stores
+  prune: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: nd-apps
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 5s
+  sourceRef:
+    kind: GitRepository
+    name: examples
+  path: ./external-secrets/gitops/apps
+  prune: true

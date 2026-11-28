@@ -1,0 +1,36 @@
+# One key that does not exist, asked for through both providers: the two say it differently.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: nope
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: nope
+  data:
+  - secretKey: key
+    remoteRef:
+      key: billing/nope
+      property: key
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: nope-bao
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: bao
+  target:
+    name: nope-bao
+  data:
+  - secretKey: key
+    remoteRef:
+      key: billing/nope
+      property: key

@@ -1,0 +1,36 @@
+# Field Guide 10, chapter 10: a path one letter short. The policy grants database/creds/orders only.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: VaultDynamicSecret
+metadata:
+  name: wrong-path
+  namespace: shop
+spec:
+  path: database/creds/order
+  provider:
+    server: https://openbao-active.openbao.svc.cluster.local:8200
+    caProvider:
+      type: ConfigMap
+      name: openbao-ca
+      key: ca.crt
+    auth:
+      kubernetes:
+        mountPath: kubernetes
+        role: orders-db
+        serviceAccountRef:
+          name: orders-db
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: wrong-path
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  target:
+    name: wrong-path
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: VaultDynamicSecret
+        name: wrong-path

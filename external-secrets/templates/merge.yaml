@@ -1,0 +1,45 @@
+# mergePolicy: Replace (the default) keeps only the template's keys; Merge keeps the fetched keys
+# too, and where both have a key, the template's wins.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: dsn-replace
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    template:
+      mergePolicy: Replace
+      data:
+        dsn: "postgres://{{ .username }}@pg.shop.svc.cluster.local:5432/shop"
+        username: "app-{{ .username }}"
+  data:
+  - secretKey: username
+    remoteRef: {key: shop/db, property: username}
+  - secretKey: password
+    remoteRef: {key: shop/db, property: password}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: dsn-merge
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    template:
+      mergePolicy: Merge
+      data:
+        dsn: "postgres://{{ .username }}@pg.shop.svc.cluster.local:5432/shop"
+        username: "app-{{ .username }}"
+  data:
+  - secretKey: username
+    remoteRef: {key: shop/db, property: username}
+  - secretKey: password
+    remoteRef: {key: shop/db, property: password}

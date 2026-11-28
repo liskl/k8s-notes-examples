@@ -1,0 +1,22 @@
+# The first ExternalSecret: two fields of secret/shop/db become the Secret shop/db.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: db
+  data:
+  - secretKey: username
+    remoteRef:
+      key: shop/db
+      property: username
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password

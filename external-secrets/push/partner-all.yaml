@@ -1,0 +1,18 @@
+# The whole Secret "partner" pushed as one secret: no secretKey and no property, so every key goes.
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: partner-all
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRefs:
+  - name: openbao-push
+    kind: SecretStore
+  selector:
+    secret:
+      name: partner
+  data:
+  - match:
+      remoteRef:
+        remoteKey: shop/pushed/partner-all

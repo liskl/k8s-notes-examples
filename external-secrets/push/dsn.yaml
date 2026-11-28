@@ -1,0 +1,24 @@
+# A template in a PushSecret: the Secret "db" (made by chapter 3's ExternalSecret) is reshaped into one
+# connection string before it is pushed. The template's keys are what match.secretKey names.
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: dsn
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRefs:
+  - name: openbao-push
+    kind: SecretStore
+  selector:
+    secret:
+      name: db
+  template:
+    data:
+      dsn: "postgres://{{ .username }}:{{ .password }}@db.lab.example:5432/shop"
+  data:
+  - match:
+      secretKey: dsn
+      remoteRef:
+        remoteKey: shop/pushed/dsn
+        property: dsn

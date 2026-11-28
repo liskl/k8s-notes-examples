@@ -1,0 +1,58 @@
+# rewrite: the keys a dataFrom found, renamed by a regular expression, by a template, and by both in
+# turn.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: api-keys
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - find:
+      path: shop
+      name:
+        regexp: "^shop/.*/api$"
+    rewrite:
+    - regexp:
+        source: "shop/(.*)/api"
+        target: "$1-api"
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: env
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - extract:
+      key: shop/orders/db
+    rewrite:
+    - transform:
+        template: "DB_{{ .value | upper }}"
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: pg
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - extract:
+      key: shop/orders/db
+    rewrite:
+    - regexp:
+        source: "^(.*)$"
+        target: "pg_$1"
+    - transform:
+        template: "{{ .value | upper }}"

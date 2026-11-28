@@ -1,0 +1,18 @@
+# Billing's own secret, through billing's own store.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: invoices
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: invoices
+  data:
+  - secretKey: key
+    remoteRef:
+      key: billing/invoices
+      property: key

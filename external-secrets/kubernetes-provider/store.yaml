@@ -1,0 +1,20 @@
+# A SecretStore whose backend is Kubernetes itself: billing reads Secrets in shop, as the
+# ServiceAccount shop-reader, from the lab's own API server.
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: shop-secrets
+  namespace: billing
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: shop
+      server:
+        url: https://kubernetes.default.svc.cluster.local
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: shop-reader

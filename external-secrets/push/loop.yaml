@@ -1,0 +1,39 @@
+# One key, two directions: the PushSecret writes the Secret "loop" into OpenBao, and the ExternalSecret
+# writes it back from there into the same Secret. Who wins?
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: loop
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRefs:
+  - name: openbao-push
+    kind: SecretStore
+  selector:
+    secret:
+      name: loop
+  data:
+  - match:
+      secretKey: value
+      remoteRef:
+        remoteKey: shop/pushed/loop
+        property: value
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: loop
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: loop
+  data:
+  - secretKey: value
+    remoteRef:
+      key: shop/pushed/loop
+      property: value

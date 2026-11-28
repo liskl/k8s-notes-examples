@@ -1,0 +1,14 @@
+# A version that was never written.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: ninth
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  data:
+  - secretKey: password
+    remoteRef: {key: shop/orders/db, property: password, version: "9"}

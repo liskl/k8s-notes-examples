@@ -1,0 +1,16 @@
+# Chapter 13: a Secret in Git and an ExternalSecret that writes the same Secret.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: twowriters
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 30s
+  timeout: 2m
+  sourceRef:
+    kind: GitRepository
+    name: examples
+  path: ./external-secrets/gitops/twowriters
+  prune: true
+  wait: true

@@ -1,0 +1,21 @@
+# A pull secret for a registry: kubernetes.io/dockerconfigjson, built from three fields.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: registry
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    template:
+      type: kubernetes.io/dockerconfigjson
+      data:
+        .dockerconfigjson: |
+          {"auths": {"{{ .server }}": {"username": "{{ .user }}", "password": "{{ .password }}",
+            "auth": "{{ printf "%s:%s" .user .password | b64enc }}"}}}
+  dataFrom:
+  - extract:
+      key: shop/registry

@@ -1,0 +1,19 @@
+# Versions of one KV v2 secret: the first, the second, the newest (no version named), and one that
+# does not exist.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: versions
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  data:
+  - secretKey: first
+    remoteRef: {key: shop/orders/db, property: password, version: "1"}
+  - secretKey: second
+    remoteRef: {key: shop/orders/db, property: password, version: "2"}
+  - secretKey: newest
+    remoteRef: {key: shop/orders/db, property: password}

@@ -1,0 +1,22 @@
+# A template: the two fields of secret/shop/db become one connection string and an upper-case name.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: dsn
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    template:
+      engineVersion: v2
+      data:
+        dsn: "postgres://{{ .username }}:{{ .password }}@pg.shop.svc.cluster.local:5432/shop"
+        user: "{{ .username | upper }}"
+  data:
+  - secretKey: username
+    remoteRef: {key: shop/db, property: username}
+  - secretKey: password
+    remoteRef: {key: shop/db, property: password}

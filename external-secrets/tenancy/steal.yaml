@@ -1,0 +1,19 @@
+# Billing's store asked for the shop's password. The store is billing's, so the token is
+# billing's, and the policy billing-read does not reach secret/shop/.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: steal
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: steal
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password

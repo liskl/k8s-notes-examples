@@ -1,0 +1,17 @@
+# Never applied for real: chapter 1 sends it as a server-side dry run, to ask whether the operator's
+# validating webhook answers yet.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: probe
+  namespace: default
+spec:
+  secretStoreRef:
+    kind: SecretStore
+    name: none
+  target:
+    name: probe
+  data:
+  - secretKey: k
+    remoteRef:
+      key: none

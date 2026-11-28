@@ -1,0 +1,10 @@
+# The Role with one verb missing: it may list and watch Secrets, but not get one.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: secret-reader
+  namespace: shop
+rules:
+- apiGroups: [""]
+  resources: ["secrets"]
+  verbs: ["list", "watch"]

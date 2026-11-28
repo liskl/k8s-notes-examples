@@ -1,0 +1,55 @@
+# The same ExternalSecret in three namespaces, on the limited store: shop is named, web matches
+# the regular expression, and billing gets in only once it carries the label.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mail-limited
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao-limited
+  target:
+    name: mail-limited
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shared/mail
+      property: password
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mail-limited
+  namespace: web
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao-limited
+  target:
+    name: mail-limited
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shared/mail
+      property: password
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mail-limited
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao-limited
+  target:
+    name: mail-limited
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shared/mail
+      property: password

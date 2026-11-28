@@ -1,0 +1,25 @@
+# Field Guide 10, chapter 10: the generator as a ClusterGenerator, which any namespace may name. Its
+# serviceAccountRef.namespace is ignored too: each ExternalSecret logs in as orders-db of its own
+# namespace.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: ClusterGenerator
+metadata:
+  name: orders-db
+spec:
+  kind: VaultDynamicSecret
+  generator:
+    vaultDynamicSecretSpec:
+      path: database/creds/orders
+      provider:
+        server: https://openbao-active.openbao.svc.cluster.local:8200
+        caProvider:
+          type: ConfigMap
+          name: openbao-ca
+          key: ca.crt
+        auth:
+          kubernetes:
+            mountPath: kubernetes
+            role: orders-db
+            serviceAccountRef:
+              name: orders-db
+              namespace: shop

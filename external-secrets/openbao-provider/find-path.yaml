@@ -1,0 +1,17 @@
+# A find with a path and nothing else. On the openBao provider in v2.15.0 this one stops the
+# reconcile with a panic (the operator recovers), and the ExternalSecret never gets a status.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: found-path
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: bao
+  target:
+    name: found-path
+  dataFrom:
+  - find:
+      path: billing

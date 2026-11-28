@@ -1,0 +1,29 @@
+# A store that may write: its own ServiceAccount, which OpenBao's role "shop-push" is bound to. The shop's
+# first store (openbao) stays read only; pushing goes through this one.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-pusher
+  namespace: shop
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: openbao-push
+  namespace: shop
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: shop-push
+          serviceAccountRef:
+            name: openbao-pusher

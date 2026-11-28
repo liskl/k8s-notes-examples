@@ -1,0 +1,48 @@
+# A known bug of v2.15.0, issue #7123 (open): a PushSecret that selects Secrets by label, with
+# deletionPolicy: Delete, keeps only one of them in OpenBao, while its status lists them all. Shown on the
+# page as a bug; do not use this shape. Each key is pushed as a secret of its own, so each value is a JSON
+# object (the vault provider writes a whole secret only from JSON).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: region-east
+  namespace: shop
+  labels:
+    lab.example/push: "yes"
+stringData:
+  region-east: '{"token":"made-up-token-east"}'
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: region-west
+  namespace: shop
+  labels:
+    lab.example/push: "yes"
+stringData:
+  region-west: '{"token":"made-up-token-west"}'
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: regions
+  namespace: shop
+spec:
+  refreshInterval: 10s
+  deletionPolicy: Delete
+  secretStoreRefs:
+  - name: openbao-push
+    kind: SecretStore
+  selector:
+    secret:
+      selector:
+        matchLabels:
+          lab.example/push: "yes"
+  dataTo:
+  - storeRef:
+      name: openbao-push
+      kind: SecretStore
+    rewrite:
+    - regexp:
+        source: "^(.*)$"
+        target: "shop/pushed/regions/$1"

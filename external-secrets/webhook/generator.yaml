@@ -1,0 +1,39 @@
+# The Webhook generator: every refresh is a POST /v1/generate and a fresh value. Its secretRef has no
+# namespace: it reads the token from the ExternalSecret's own namespace. result.jsonPath "$" hands ESO the
+# whole object, so the Secret gets one key, value.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Webhook
+metadata:
+  name: lab-password
+  namespace: team-a
+spec:
+  url: "http://lab-secrets-backend.backend.svc.cluster.local:8080/v1/generate"
+  method: POST
+  timeout: 5s
+  headers:
+    Authorization: "Bearer {{ .creds.token }}"
+    Content-Type: application/json
+  body: '{"length": 24}'
+  result:
+    jsonPath: "$"
+  secrets:
+  - name: creds
+    secretRef:
+      name: backend-token
+      key: token
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: generated
+  namespace: team-a
+spec:
+  refreshInterval: 15s
+  target:
+    name: generated
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: Webhook
+        name: lab-password

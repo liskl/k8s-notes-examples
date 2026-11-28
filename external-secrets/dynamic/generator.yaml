@@ -1,0 +1,23 @@
+# Field Guide 10, chapter 10: a generator, not a store. Every time an ExternalSecret asks it, it
+# logs in to OpenBao as the ServiceAccount orders-db and reads database/creds/orders: a new
+# PostgreSQL login each time. It has its own server, CA and auth: no SecretStore is used.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: VaultDynamicSecret
+metadata:
+  name: orders-db
+  namespace: shop
+spec:
+  path: database/creds/orders
+  method: GET
+  provider:
+    server: https://openbao-active.openbao.svc.cluster.local:8200
+    caProvider:
+      type: ConfigMap
+      name: openbao-ca
+      key: ca.crt
+    auth:
+      kubernetes:
+        mountPath: kubernetes
+        role: orders-db
+        serviceAccountRef:
+          name: orders-db

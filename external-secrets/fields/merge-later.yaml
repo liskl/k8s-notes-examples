@@ -1,0 +1,19 @@
+# creationPolicy Merge with no Secret to merge into.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: later
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: later
+    creationPolicy: Merge
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/own
+      property: password

@@ -1,0 +1,18 @@
+# Chapter 14: a new ExternalSecret, sent while the operator's webhook is down.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: late
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: SecretStore
+    name: day2-active
+  target:
+    name: late
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password

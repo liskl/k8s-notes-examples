@@ -1,0 +1,25 @@
+# A ClusterSecretStore that may read anything in the mount, through OpenBao's role "eso-wide".
+# Whatever keeps one team out of another team's keys now has to be in Kubernetes: the admission
+# policy in vap.yaml.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: openbao-wide
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+        namespace: openbao
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: eso-wide
+          serviceAccountRef:
+            name: openbao-reader
+            namespace: platform

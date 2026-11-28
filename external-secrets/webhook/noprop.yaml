@@ -1,0 +1,36 @@
+# Two reads that go wrong on the store with a jsonPath: no property (the path is "$." and does not parse),
+# and a property the secret does not have.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: noprop
+  namespace: team-a
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: lab-backend
+  target:
+    name: noprop
+  data:
+  - secretKey: password
+    remoteRef:
+      key: team-a/db
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: badprop
+  namespace: team-a
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: lab-backend
+  target:
+    name: badprop
+  data:
+  - secretKey: password
+    remoteRef:
+      key: team-a/db
+      property: pasword

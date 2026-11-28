@@ -1,0 +1,25 @@
+# Layer 2: the store. It needs the operator's kinds and webhook (layer 1) and an OpenBao that answers
+# (layer 0). The expressions say what healthy and failed mean for a store: its Ready condition.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: eso-stores
+  namespace: flux-system
+spec:
+  dependsOn:
+  - name: eso-operator
+  - name: openbao
+  interval: 10m
+  retryInterval: 30s
+  timeout: 2m
+  sourceRef:
+    kind: GitRepository
+    name: examples
+  path: ./external-secrets/gitops/stores
+  prune: true
+  wait: true
+  healthCheckExprs:
+  - apiVersion: external-secrets.io/v1
+    kind: ClusterSecretStore
+    failed: "status.conditions.exists(c, c.type == 'Ready' && c.status == 'False')"
+    current: "status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')"

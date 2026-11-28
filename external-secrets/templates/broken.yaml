@@ -1,0 +1,35 @@
+# Two broken templates the webhook lets through: an action left open, and a key that was never
+# fetched.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: unclosed
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    template:
+      data:
+        user: "{{ .username "
+  data:
+  - {secretKey: username, remoteRef: {key: shop/db, property: username}}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: nokey
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    template:
+      data:
+        user: "{{ .user }}"
+  data:
+  - {secretKey: username, remoteRef: {key: shop/db, property: username}}

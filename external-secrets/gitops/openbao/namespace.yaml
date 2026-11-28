@@ -1,0 +1,6 @@
+# Chapter 13: OpenBao's namespace. The chapter makes it by hand first, to put the seal key in it before
+# Flux runs; Flux then takes it over, and pruning this layer deletes it, with the key.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openbao

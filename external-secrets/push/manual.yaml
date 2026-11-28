@@ -1,0 +1,20 @@
+# A push onto a path that a person wrote with bao kv put. ESO refuses: the secret is not its own.
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: manual
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRefs:
+  - name: openbao-push
+    kind: SecretStore
+  selector:
+    secret:
+      name: partner
+  data:
+  - match:
+      secretKey: token
+      remoteRef:
+        remoteKey: shop/pushed/manual
+        property: token

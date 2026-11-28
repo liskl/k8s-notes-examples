@@ -1,0 +1,20 @@
+# Two secrets found, both renamed to the same key: one of them wins, and not always the same one.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: token
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - find:
+      path: shop
+      name:
+        regexp: "^shop/.*/api$"
+    rewrite:
+    - regexp:
+        source: "shop/.*/api"
+        target: "token"

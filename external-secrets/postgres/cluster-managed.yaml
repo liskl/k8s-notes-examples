@@ -1,0 +1,31 @@
+# Field Guide 10, chapter 10: the wrong login for OpenBao, shown once. The same Cluster with a
+# second managed role, "openbao_managed", that may create roles and is in app_rw. CloudNativePG owns
+# this role: at every reconcile it puts the role's memberships back to inRoles, and so takes away
+# the ADMIN membership PostgreSQL gives a role in every role it creates. Chapter 10 then puts
+# cluster.yaml back.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg
+  namespace: db
+spec:
+  instances: 2
+  imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:\
+    c437b7c6c00aa7e66f5d6de1dd83602391fdebd4ff776ffb1ab7aaba5e7351ad"
+  storage:
+    size: 1Gi
+  bootstrap:
+    initdb:
+      database: shop
+      owner: shop
+  managed:
+    roles:
+    - name: app_rw
+      ensure: present
+      login: false
+    - name: openbao_managed
+      ensure: present
+      login: true
+      createrole: true
+      inRoles:
+      - app_rw

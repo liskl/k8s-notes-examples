@@ -1,0 +1,16 @@
+# A whole object: every field of team-a/db becomes a key, through the store with no result.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db
+  namespace: team-a
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: lab-backend-all
+  target:
+    name: db
+  dataFrom:
+  - extract:
+      key: team-a/db

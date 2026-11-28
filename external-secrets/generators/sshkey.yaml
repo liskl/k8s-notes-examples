@@ -1,0 +1,49 @@
+# Two SSHKey generators: an ed25519 key with a comment, and one with no fields at all (RSA, 2048 bits).
+# Each gives two keys, privateKey and publicKey.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: SSHKey
+metadata:
+  name: deploy-ed25519
+  namespace: shop
+spec:
+  keyType: ed25519
+  comment: deploy@shop.lab.example
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: SSHKey
+metadata:
+  name: deploy-rsa
+  namespace: shop
+spec: {}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: deploy-ed25519
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  target:
+    name: deploy-ed25519
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: SSHKey
+        name: deploy-ed25519
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: deploy-rsa
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  target:
+    name: deploy-rsa
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: SSHKey
+        name: deploy-rsa

@@ -1,0 +1,28 @@
+# Chapter 13: a new value in OpenBao, written from inside the cluster, with no token anywhere: the Pod logs
+# in as the ServiceAccount openbao-writer, which the initialize blocks bound to a role that may write
+# secret/shop/*. Nothing in Git changes.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bump
+  namespace: openbao
+spec:
+  serviceAccountName: openbao-writer
+  restartPolicy: Never
+  containers:
+  - name: bao
+    image: quay.io/openbao/openbao:2.7.3@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9
+    env:
+    - name: HOME
+      value: /tmp
+    - name: BAO_ADDR
+      value: http://openbao-active.openbao.svc.cluster.local:8200
+    command:
+    - /bin/sh
+    - -c
+    - |
+      set -eu
+      BAO_TOKEN=$(bao write -field=token auth/kubernetes/login role=shop-write \
+        jwt=@/var/run/secrets/kubernetes.io/serviceaccount/token)
+      export BAO_TOKEN
+      bao kv put -mount=secret shop/db username=shop password=made-up-password-2 | grep -E "^(version|created_time)"

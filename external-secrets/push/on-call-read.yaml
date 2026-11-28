@@ -1,0 +1,18 @@
+# An ExternalSecret on the ClusterSecretStore: the billing team reads back what was pushed.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: on-call-read
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao-push
+  target:
+    name: on-call-read
+  data:
+  - secretKey: pager
+    remoteRef:
+      key: platform/on-call
+      property: pager

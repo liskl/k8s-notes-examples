@@ -1,0 +1,25 @@
+# Field Guide 10, chapter 11: the same ExternalSecret, with a template that puts Reloader's "match"
+# annotation on the Secret it writes. Only Deployments that say reloader.stakater.com/search: "true"
+# look for it.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: app
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: app
+    template:
+      engineVersion: v2
+      metadata:
+        annotations:
+          reloader.stakater.com/match: "true"
+  data:
+  - secretKey: token
+    remoteRef:
+      key: shop/app
+      property: token

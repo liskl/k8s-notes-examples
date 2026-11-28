@@ -1,0 +1,18 @@
+# The slow key on the store with a timeout of 5 s: the call is given up, and nothing else waits.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: slow
+  namespace: team-a
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: lab-backend
+  target:
+    name: slow
+  data:
+  - secretKey: value
+    remoteRef:
+      key: fault/slow
+      property: value

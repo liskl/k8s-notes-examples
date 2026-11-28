@@ -1,0 +1,44 @@
+# Four ExternalSecrets the operator's webhook turns away before they are stored.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: twice
+  namespace: shop
+spec:
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  data:
+  - {secretKey: password, remoteRef: {key: shop/own, property: password}}
+  - {secretKey: password, remoteRef: {key: shop/db, property: password}}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: not-mine
+  namespace: shop
+spec:
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  target: {creationPolicy: Merge, deletionPolicy: Delete}
+  data:
+  - {secretKey: password, remoteRef: {key: shop/own, property: password}}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: no-secret
+  namespace: shop
+spec:
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  target: {creationPolicy: None, deletionPolicy: Merge}
+  data:
+  - {secretKey: password, remoteRef: {key: shop/own, property: password}}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: both
+  namespace: shop
+spec:
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  dataFrom:
+  - extract: {key: shop/orders/db}
+    find: {path: shop/orders}

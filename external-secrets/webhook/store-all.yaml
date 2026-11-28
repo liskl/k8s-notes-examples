@@ -1,0 +1,20 @@
+# The same backend with no result at all: ESO parses the whole answer, so dataFrom.extract makes one key a
+# field.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: lab-backend-all
+spec:
+  provider:
+    webhook:
+      url: "http://lab-secrets-backend.backend.svc.cluster.local:8080/v1/secrets/{{ .remoteRef.key }}"
+      method: GET
+      timeout: 5s
+      headers:
+        Authorization: "Bearer {{ .creds.token }}"
+      secrets:
+      - name: creds
+        secretRef:
+          name: backend-token
+          key: token
+          namespace: backend

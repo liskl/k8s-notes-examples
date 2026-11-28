@@ -1,0 +1,22 @@
+# A key name Kubernetes cannot hold. The Secret spells the space as _U0020_; conversionStrategy:
+# ReverseUnicode turns it back before the match, so match.secretKey names the key as OpenBao will have it.
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: odd-keys
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRefs:
+  - name: openbao-push
+    kind: SecretStore
+  selector:
+    secret:
+      name: odd-keys
+  data:
+  - conversionStrategy: ReverseUnicode
+    match:
+      secretKey: "api key"
+      remoteRef:
+        remoteKey: shop/pushed/odd-keys
+        property: "api key"

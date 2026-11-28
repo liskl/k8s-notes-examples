@@ -1,0 +1,43 @@
+# JWT auth: the operator asks Kubernetes for a token of the ServiceAccount openbao-reader and
+# hands it to OpenBao, which checks its signature against the API server's published keys (no
+# reviewer call, unlike Kubernetes auth).
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: by-jwt
+  namespace: billing
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        jwt:
+          path: jwt
+          role: billing
+          kubernetesServiceAccountToken:
+            serviceAccountRef:
+              name: openbao-reader
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: by-jwt
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: by-jwt
+  target:
+    name: by-jwt
+  data:
+  - secretKey: key
+    remoteRef:
+      key: billing/invoices
+      property: key

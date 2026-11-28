@@ -1,0 +1,40 @@
+# Token auth: the store hands OpenBao a token kept in the Secret bao-token. Nothing logs in, and
+# the token lives as long as OpenBao says it does (24 hours here), so whoever made it must make
+# the next one.
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: by-token
+  namespace: billing
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        tokenSecretRef:
+          name: bao-token
+          key: token
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: by-token
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: by-token
+  target:
+    name: by-token
+  data:
+  - secretKey: key
+    remoteRef:
+      key: billing/invoices
+      property: key

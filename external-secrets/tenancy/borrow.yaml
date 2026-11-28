@@ -1,0 +1,19 @@
+# Billing tries to use the shop's SecretStore. A SecretStore serves its own namespace only, so the
+# operator looks for "openbao" in billing and finds nothing.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: db
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password

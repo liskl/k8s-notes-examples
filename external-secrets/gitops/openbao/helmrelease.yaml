@@ -1,0 +1,131 @@
+# Chapter 13: a smaller OpenBao than the lab's. One Raft peer, plain HTTP inside the cluster, no audit
+# file: this chapter is about order and health, not about OpenBao. Like the lab's it unseals itself with
+# the static seal, from the Secret made by hand before Flux. Unlike the lab's it initialises itself: the
+# initialize blocks run once, on empty storage, and leave no root token and no recovery keys behind. They
+# are the only way in, so they make everything the chapter needs: the KV mount, Kubernetes auth, the
+# operator's policy and role, a role for the chapter's own writes, and the shop's two made-up secrets.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openbao
+  namespace: openbao
+spec:
+  interval: 1h
+  timeout: 5m
+  releaseName: openbao
+  chartRef:
+    kind: OCIRepository
+    name: openbao
+  values:
+    injector:
+      enabled: false
+    server:
+      image:
+        tag: "2.7.3@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9"
+      extraVolumes:
+      - type: secret
+        name: openbao-static-seal
+      dataStorage:
+        size: 1Gi
+      ha:
+        enabled: true
+        replicas: 1
+        raft:
+          enabled: true
+          setNodeId: true
+          config: |
+            ui = true
+
+            listener "tcp" {
+              tls_disable     = 1
+              address         = "[::]:8200"
+              cluster_address = "[::]:8201"
+            }
+
+            storage "raft" {
+              path = "/openbao/data"
+            }
+
+            service_registration "kubernetes" {}
+
+            seal "static" {
+              current_key_id = "gitops-1"
+              current_key    = "file:///openbao/userconfig/openbao-static-seal/current.key"
+            }
+
+            initialize "kv" {
+              request "mount-secret" {
+                operation = "update"
+                path      = "sys/mounts/secret"
+                data = {
+                  type    = "kv"
+                  options = { version = "2" }
+                }
+              }
+            }
+
+            initialize "auth" {
+              request "enable-kubernetes" {
+                operation = "update"
+                path      = "sys/auth/kubernetes"
+                data      = { type = "kubernetes" }
+              }
+              request "config-kubernetes" {
+                operation = "update"
+                path      = "auth/kubernetes/config"
+                data      = { kubernetes_host = "https://kubernetes.default.svc.cluster.local:443" }
+              }
+            }
+
+            initialize "operator" {
+              request "policy" {
+                operation = "update"
+                path      = "sys/policies/acl/shop-read"
+                data = {
+                  policy = "path \"secret/data/shop/*\" { capabilities = [\"read\"] }\npath \"secret/metadata/shop/*\" { capabilities = [\"read\", \"list\"] }"
+                }
+              }
+              request "role" {
+                operation = "update"
+                path      = "auth/kubernetes/role/external-secrets"
+                data = {
+                  bound_service_account_names      = ["external-secrets"]
+                  bound_service_account_namespaces = ["external-secrets"]
+                  token_policies                   = ["shop-read"]
+                  token_ttl                        = "10m"
+                }
+              }
+            }
+
+            initialize "writer" {
+              request "policy" {
+                operation = "update"
+                path      = "sys/policies/acl/shop-write"
+                data = {
+                  policy = "path \"secret/data/shop/*\" { capabilities = [\"create\", \"update\", \"read\"] }\npath \"auth/kubernetes/role/*\" { capabilities = [\"read\"] }"
+                }
+              }
+              request "role" {
+                operation = "update"
+                path      = "auth/kubernetes/role/shop-write"
+                data = {
+                  bound_service_account_names      = ["openbao-writer"]
+                  bound_service_account_namespaces = ["openbao"]
+                  token_policies                   = ["shop-write"]
+                  token_ttl                        = "5m"
+                }
+              }
+            }
+
+            initialize "values" {
+              request "shop-db" {
+                operation = "update"
+                path      = "secret/data/shop/db"
+                data      = { data = { username = "shop", password = "made-up-password-1" } }
+              }
+              request "shop-api" {
+                operation = "update"
+                path      = "secret/data/shop/api"
+                data      = { data = { key = "made-up-api-key-1" } }
+              }
+            }

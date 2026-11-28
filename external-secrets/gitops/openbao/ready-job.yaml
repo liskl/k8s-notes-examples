@@ -1,0 +1,52 @@
+# Chapter 13: what makes this layer's wait mean something. The chart's StatefulSet replaces Pods only when
+# they are deleted (OnDelete), and Flux counts such a StatefulSet healthy at once, while its Pod is still
+# starting. This Job logs in with the writer role the initialize blocks made and reads the operator's
+# role back; it fails, and is run again, until OpenBao answers. wait: true waits for it to complete.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-writer
+  namespace: openbao
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openbao-ready
+  namespace: openbao
+data:
+  ready.sh: |
+    set -eu
+    export BAO_ADDR=http://openbao-active.openbao.svc.cluster.local:8200
+    BAO_TOKEN=$(bao write -field=token auth/kubernetes/login role=shop-write \
+      jwt=@/var/run/secrets/kubernetes.io/serviceaccount/token)
+    export BAO_TOKEN
+    bao read -field=bound_service_account_names auth/kubernetes/role/external-secrets; echo
+    echo ready
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: openbao-ready
+  namespace: openbao
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled   # a Job's template cannot change: Flux replaces it
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      serviceAccountName: openbao-writer
+      restartPolicy: OnFailure
+      containers:
+      - name: bao
+        image: quay.io/openbao/openbao:2.7.3@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9
+        command: ["/bin/sh", "/script/ready.sh"]
+        env:
+        - name: HOME
+          value: /tmp
+        volumeMounts:
+        - name: script
+          mountPath: /script
+      volumes:
+      - name: script
+        configMap:
+          name: openbao-ready

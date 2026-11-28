@@ -1,0 +1,52 @@
+# Three ways to read shop's Secrets: one key by its property, a whole Secret as one JSON value,
+# and a whole Secret key by key.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: orders-token
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: shop-secrets
+  target:
+    name: orders-token
+  data:
+  - secretKey: token
+    remoteRef:
+      key: orders-api
+      property: token
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: orders-db-json
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: shop-secrets
+  target:
+    name: orders-db-json
+  data:
+  - secretKey: db.json
+    remoteRef:
+      key: orders-db
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: orders-db
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: shop-secrets
+  target:
+    name: orders-db
+  dataFrom:
+  - extract:
+      key: orders-db

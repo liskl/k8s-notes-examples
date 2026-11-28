@@ -1,0 +1,35 @@
+# One ExternalSecret, made in many namespaces: the shared mail login, read through the platform's
+# ClusterSecretStore "openbao", in every namespace labelled lab.example/mail=yes and in shop by
+# name. The ClusterExternalSecret looks at the namespaces again every refreshTime, and at once
+# when a namespace changes.
+apiVersion: external-secrets.io/v1
+kind: ClusterExternalSecret
+metadata:
+  name: mail
+spec:
+  externalSecretName: mail
+  externalSecretMetadata:
+    labels:
+      lab.example/from: clusterexternalsecret
+  refreshTime: 1m
+  namespaceSelectors:
+  - matchLabels:
+      lab.example/mail: "yes"
+  namespaces:
+  - shop
+  externalSecretSpec:
+    refreshInterval: 1h
+    secretStoreRef:
+      kind: ClusterSecretStore
+      name: openbao
+    target:
+      name: mail
+    data:
+    - secretKey: host
+      remoteRef:
+        key: shared/mail
+        property: host
+    - secretKey: password
+      remoteRef:
+        key: shared/mail
+        property: password

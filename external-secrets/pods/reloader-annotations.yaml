@@ -1,0 +1,4 @@
+# Field Guide 10, chapter 11: Reloader's other way to roll a workload. It writes an annotation on
+# the Pod template instead of an env var. Passed after reloader-values.yaml.
+reloader:
+  reloadStrategy: annotations

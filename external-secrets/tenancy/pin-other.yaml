@@ -1,0 +1,18 @@
+# The shop's key asked for from billing: the policy refuses it at the door.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: other
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao-wide
+  target:
+    name: other
+  data:
+  - secretKey: value
+    remoteRef:
+      key: shop/db
+      property: password

@@ -1,0 +1,5 @@
+# Added on top of values/external-secrets.yaml for one page: the operator keeps each store's
+# OpenBao token and uses it again until it is about to expire, instead of a login and a revoke at
+# every sync.
+vault:
+  enableTokenCache: true

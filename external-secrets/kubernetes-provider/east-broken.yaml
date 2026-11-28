@@ -1,0 +1,119 @@
+# Three broken copies of the east store, one fault each: the lab's own CA in place of east's, a
+# token that is not a token, and a port nothing listens on. Each has an ExternalSecret of its
+# name.
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: east-wrong-ca
+  namespace: billing
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: shop
+      server:
+        url: https://east-control-plane:6443
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        token:
+          bearerToken:
+            name: east-token
+            key: token
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: east-wrong-ca
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: east-wrong-ca
+  target:
+    name: east-wrong-ca
+  data:
+  - secretKey: key
+    remoteRef:
+      key: payments
+      property: key
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: east-bad-token
+  namespace: billing
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: shop
+      server:
+        url: https://east-control-plane:6443
+        caProvider:
+          type: Secret
+          name: east-token
+          key: ca.crt
+      auth:
+        token:
+          bearerToken:
+            name: east-bad-token
+            key: token
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: east-bad-token
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: east-bad-token
+  target:
+    name: east-bad-token
+  data:
+  - secretKey: key
+    remoteRef:
+      key: payments
+      property: key
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: east-no-port
+  namespace: billing
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: shop
+      server:
+        url: https://east-control-plane:6444
+        caProvider:
+          type: Secret
+          name: east-token
+          key: ca.crt
+      auth:
+        token:
+          bearerToken:
+            name: east-token
+            key: token
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: east-no-port
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: east-no-port
+  target:
+    name: east-no-port
+  data:
+  - secretKey: key
+    remoteRef:
+      key: payments
+      property: key

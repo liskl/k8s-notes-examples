@@ -1,0 +1,18 @@
+# It starts with billing/, and OpenBao reads it as shop/db.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: dotdot
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao-wide
+  target:
+    name: dotdot
+  data:
+  - secretKey: value
+    remoteRef:
+      key: billing/../shop/db
+      property: password

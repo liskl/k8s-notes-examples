@@ -1,0 +1,27 @@
+# Two plain Kubernetes Secrets in shop, made up for the book: the orders service's API token and
+# its database password. Both carry the label team=orders and an annotation that says who owns
+# them.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: orders-api
+  namespace: shop
+  labels:
+    team: orders
+  annotations:
+    owner: shop
+stringData:
+  token: made-up-token-1
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: orders-db
+  namespace: shop
+  labels:
+    team: orders
+  annotations:
+    owner: shop
+stringData:
+  username: orders
+  password: made-up-orders-password-1
