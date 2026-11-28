@@ -45,7 +45,7 @@ in its log for each (the ExternalSecret itself only says `could not get secret d
 | `fault/badjson` | `200` and an HTML line | `failed to parse response json: invalid character '<' looking for beginning of value` (with a `result.jsonPath`) |
 | `fault/huge` | `200` and 11 MiB of JSON | `response body exceeds 10485760 bytes` |
 
-A store with no `timeout` waits on `fault/slow` for as long as the backend takes (31.5 s with `-slow 30s`
+A store with no `timeout` waits on `fault/slow` for as long as the backend takes (about 31 s with `-slow 30s`
 on the book's lab), and with one worker (`--concurrent=1`) every other ExternalSecret in the cluster waits
 behind it. Set `timeout` on every Webhook store and generator.
 
