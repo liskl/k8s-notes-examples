@@ -1,0 +1,16 @@
+# The address ESO calls: http://lab-secrets-backend.backend.svc.cluster.local:8080. Write the port in
+# every store's url: without it ESO dials port 443, where nothing listens.
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-secrets-backend
+  namespace: backend
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: lab-secrets-backend
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP

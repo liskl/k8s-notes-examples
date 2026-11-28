@@ -1,0 +1,14 @@
+# The secrets the backend starts with, read once at start: key to an object of fields. Every value is
+# made up and says so. A restart goes back to these, and forgets anything a PushSecret wrote.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: seed
+  namespace: backend
+data:
+  seed.json: |
+    {
+      "team-a/db": {"username": "made-up-user-a", "password": "made-up-password-1"},
+      "team-b/db": {"username": "made-up-user-b", "password": "made-up-password-2"},
+      "team-a/api": {"token": "made-up-api-token-1"}
+    }
