@@ -1,0 +1,19 @@
+# The shop reads the generated key back through its own read-only store from chapter 3, like any
+# other secret: it neither knows nor cares that nobody typed it.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: shared-session
+  namespace: shop
+spec:
+  refreshInterval: 10s
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: shared-session
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/generated/session
+      property: password

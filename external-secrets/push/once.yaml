@@ -1,0 +1,21 @@
+# updatePolicy: IfNotExists: the value is written once, and never again while the remote secret exists.
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: once
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  updatePolicy: IfNotExists
+  secretStoreRefs:
+  - name: openbao-push
+    kind: SecretStore
+  selector:
+    secret:
+      name: partner
+  data:
+  - match:
+      secretKey: token
+      remoteRef:
+        remoteKey: shop/pushed/once
+        property: token

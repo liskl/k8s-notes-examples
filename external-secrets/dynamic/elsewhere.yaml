@@ -1,0 +1,39 @@
+# Field Guide 10, chapter 10: a serviceAccountRef that names another namespace. A generator ignores
+# it, and looks for the ServiceAccount in the ExternalSecret's own namespace: this one logs in as
+# shop/orders-db.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: VaultDynamicSecret
+metadata:
+  name: elsewhere
+  namespace: shop
+spec:
+  path: database/creds/orders
+  provider:
+    server: https://openbao-active.openbao.svc.cluster.local:8200
+    caProvider:
+      type: ConfigMap
+      name: openbao-ca
+      key: ca.crt
+    auth:
+      kubernetes:
+        mountPath: kubernetes
+        role: orders-db
+        serviceAccountRef:
+          name: orders-db
+          namespace: db
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: elsewhere
+  namespace: shop
+spec:
+  refreshInterval: 10m
+  target:
+    name: elsewhere
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: VaultDynamicSecret
+        name: elsewhere

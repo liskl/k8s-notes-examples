@@ -1,0 +1,31 @@
+# A few of the template functions worth knowing, all on made-up values.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: helpers
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    template:
+      data:
+        b64: "{{ .username | b64enc }}"
+        unb64: "{{ .username | b64enc | b64dec }}"
+        short-hash: "{{ .password | sha256sum | trunc 12 }}"
+        quoted: "{{ .username | quote }}"
+        as-json: '{{ dict "user" .username "port" 5432 | toJson }}'
+        from-json: "{{ (.settings | fromJson).limits.rps }}"
+        fallback: '{{ .missing_ok | default "none" }}'
+        replaced: '{{ .username | replace "shop" "store" }}'
+  data:
+  - secretKey: username
+    remoteRef: {key: shop/db, property: username}
+  - secretKey: password
+    remoteRef: {key: shop/db, property: password}
+  - secretKey: settings
+    remoteRef: {key: shop/settings, property: json}
+  - secretKey: missing_ok
+    remoteRef: {key: shop/settings, property: empty}

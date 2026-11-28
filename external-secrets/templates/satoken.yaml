@@ -1,0 +1,34 @@
+# The other two ways to a ServiceAccount token: Merge into a token Secret that already exists (the
+# operator itself refuses), and the type with no annotation (the API server refuses).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: reader-token
+  namespace: shop
+  annotations:
+    kubernetes.io/service-account.name: openbao-reader
+type: kubernetes.io/service-account-token
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: into-token
+  namespace: shop
+spec:
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  target: {name: reader-token, creationPolicy: Merge}
+  data:
+  - {secretKey: extra, remoteRef: {key: shop/api, property: key}}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: token-type
+  namespace: shop
+spec:
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  target:
+    template:
+      type: kubernetes.io/service-account-token
+  data:
+  - {secretKey: extra, remoteRef: {key: shop/api, property: key}}

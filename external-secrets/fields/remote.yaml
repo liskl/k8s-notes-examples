@@ -1,0 +1,30 @@
+# One ExternalSecret, every way a remoteRef can point into one secret: a field, a field inside a
+# field, an item of a list, a number, a whole object, and the whole secret when no property is
+# named.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: config
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  data:
+  - secretKey: host
+    remoteRef: {key: shop/config, property: db.host}
+  - secretKey: sslmode
+    remoteRef: {key: shop/config, property: db.opts.sslmode}
+  - secretKey: db
+    remoteRef: {key: shop/config, property: db}
+  - secretKey: second
+    remoteRef: {key: shop/config, property: list.1}
+  - secretKey: retries
+    remoteRef: {key: shop/config, property: retries}
+  - secretKey: flag
+    remoteRef: {key: shop/config, property: feature.flag}
+  - secretKey: empty
+    remoteRef: {key: shop/config, property: empty}
+  - secretKey: whole
+    remoteRef: {key: shop/orders/db}

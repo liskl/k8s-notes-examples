@@ -1,0 +1,55 @@
+# What happens to the Secret when the secret in OpenBao is deleted: kept (Retain, the default),
+# deleted (Delete), or kept with its keys emptied (Merge).
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: gone-retain
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    deletionPolicy: Retain
+  data:
+  - secretKey: value
+    remoteRef:
+      key: shop/gone-retain
+      property: value
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: gone-delete
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    deletionPolicy: Delete
+  data:
+  - secretKey: value
+    remoteRef:
+      key: shop/gone-delete
+      property: value
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: gone-merge
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    deletionPolicy: Merge
+  data:
+  - secretKey: value
+    remoteRef:
+      key: shop/gone-merge
+      property: value

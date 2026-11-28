@@ -1,0 +1,17 @@
+# OpenBao serves TLS, so the Gateway must speak TLS to it and check the lab's CA.
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: openbao-active
+  namespace: openbao
+spec:
+  targetRefs:
+  - group: ""
+    kind: Service
+    name: openbao-active
+  validation:
+    caCertificateRefs:
+    - group: ""
+      kind: ConfigMap
+      name: openbao-ca
+    hostname: openbao-active.openbao.svc.cluster.local

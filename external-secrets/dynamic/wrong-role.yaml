@@ -1,0 +1,36 @@
+# Field Guide 10, chapter 10: a login role that OpenBao does not have.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: VaultDynamicSecret
+metadata:
+  name: wrong-role
+  namespace: shop
+spec:
+  path: database/creds/orders
+  provider:
+    server: https://openbao-active.openbao.svc.cluster.local:8200
+    caProvider:
+      type: ConfigMap
+      name: openbao-ca
+      key: ca.crt
+    auth:
+      kubernetes:
+        mountPath: kubernetes
+        role: orders-dbs
+        serviceAccountRef:
+          name: orders-db
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: wrong-role
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  target:
+    name: wrong-role
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: VaultDynamicSecret
+        name: wrong-role

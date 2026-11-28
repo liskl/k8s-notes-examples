@@ -1,0 +1,8 @@
+# Chapter 13, the apps layer.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- namespace.yaml
+- db.yaml
+- api.yaml
+- watch.yaml

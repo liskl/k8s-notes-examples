@@ -1,0 +1,39 @@
+# Generated keys renamed: a Password's one key "password" through a template, and an SSHKey's two keys
+# through a regular expression, all in one Secret.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: ClusterGenerator
+metadata:
+  name: ssh
+spec:
+  kind: SSHKey
+  generator:
+    sshKeySpec:
+      keyType: ed25519
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: worker
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  target:
+    name: worker
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: ClusterGenerator
+        name: password
+    rewrite:
+    - transform:
+        template: "WORKER_{{ .value | upper }}"
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: ClusterGenerator
+        name: ssh
+    rewrite:
+    - regexp:
+        source: "(.*)Key"
+        target: "ssh-$1"

@@ -1,0 +1,19 @@
+# Chapter 14: an ExternalSecret written for the old API version, v1beta1, as many repositories still hold
+# them. v2.15.0 installs the kinds with v1beta1 not served.
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: beta
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: SecretStore
+    name: day2-active
+  target:
+    name: beta
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password

@@ -1,0 +1,65 @@
+# Generate once, keep it in OpenBao, read it anywhere: a session key that the web team and the shop share. In
+# the web team's namespace: a Password generator, a store that may write under secret/shop/generated/, and a
+# PushSecret that pushes a value only if none is there yet (updatePolicy: IfNotExists). The selector names the
+# generator, not a Secret: no Secret holds the value in this namespace.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-generator
+  namespace: web
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: openbao-generated
+  namespace: web
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: web-generated
+          serviceAccountRef:
+            name: openbao-generator
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: shared-session
+  namespace: web
+spec:
+  length: 32
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: shared-session
+  namespace: web
+spec:
+  refreshInterval: 10s
+  updatePolicy: IfNotExists
+  secretStoreRefs:
+  - name: openbao-generated
+    kind: SecretStore
+  selector:
+    generatorRef:
+      apiVersion: generators.external-secrets.io/v1alpha1
+      kind: Password
+      name: shared-session
+  data:
+  - match:
+      secretKey: password
+      remoteRef:
+        remoteKey: shop/generated/session
+        property: password

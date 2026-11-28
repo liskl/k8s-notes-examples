@@ -1,0 +1,111 @@
+# Field Guide 10, chapter 11: the book's demo in watch mode, three times, on the one Secret app.
+# watch-env has the value as an env var, watch-file has the Secret mounted as a folder, watch-sub
+# has one key through a subPath. Each prints the value's length and fingerprint, never the value,
+# and a "changed" line when it sees a new one.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: watch-env
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: watch-env
+  template:
+    metadata:
+      labels:
+        app: watch-env
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: watch
+        image: "ghcr.io/liskl/k8s-notes-examples/external-secrets-demo:1.0.0@sha256:\
+          96ca1d1bc751b327c3ec6cb6061c51937372c7ef9a60b8b34f45081c52eae1da"
+        args: ["watch"]
+        env:
+        - {name: DEMO_ENV, value: TOKEN}
+        - name: TOKEN
+          valueFrom:
+            secretKeyRef: {name: app, key: token}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: watch-file
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: watch-file
+  template:
+    metadata:
+      labels:
+        app: watch-file
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: watch
+        image: "ghcr.io/liskl/k8s-notes-examples/external-secrets-demo:1.0.0@sha256:\
+          96ca1d1bc751b327c3ec6cb6061c51937372c7ef9a60b8b34f45081c52eae1da"
+        args: ["watch"]
+        env:
+        - {name: DEMO_DIR, value: /app}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - {name: app, mountPath: /app, readOnly: true}
+      volumes:
+      - name: app
+        secret:
+          secretName: app
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: watch-sub
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: watch-sub
+  template:
+    metadata:
+      labels:
+        app: watch-sub
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: watch
+        image: "ghcr.io/liskl/k8s-notes-examples/external-secrets-demo:1.0.0@sha256:\
+          96ca1d1bc751b327c3ec6cb6061c51937372c7ef9a60b8b34f45081c52eae1da"
+        args: ["watch"]
+        env:
+        - {name: DEMO_DIR, value: /sub}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - {name: app, mountPath: /sub/token, subPath: token, readOnly: true}
+      volumes:
+      - name: app
+        secret:
+          secretName: app

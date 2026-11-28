@@ -1,0 +1,46 @@
+# Templates the operator's webhook turns away: a ServiceAccount token, a bootstrap token, and
+# templateFrom aimed at something other than the Secret's data, labels or annotations.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: sa-token
+  namespace: shop
+spec:
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  target:
+    template:
+      type: kubernetes.io/service-account-token
+      metadata:
+        annotations: {kubernetes.io/service-account.name: openbao-reader}
+  data:
+  - {secretKey: extra, remoteRef: {key: shop/api, property: key}}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: boot-token
+  namespace: shop
+spec:
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  target:
+    template:
+      type: bootstrap.kubernetes.io/token
+  data:
+  - {secretKey: extra, remoteRef: {key: shop/api, property: key}}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: to-type
+  namespace: shop
+spec:
+  secretStoreRef: {kind: SecretStore, name: openbao}
+  target:
+    template:
+      templateFrom:
+      - target: Type
+        literal: Opaque
+      - target: metadata.annotations
+        literal: "a: b"
+  data:
+  - {secretKey: extra, remoteRef: {key: shop/api, property: key}}

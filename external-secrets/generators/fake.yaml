@@ -1,0 +1,53 @@
+# For tests only: the Fake generator hands out the values written in its own spec, the same ones at every
+# refresh, and a Fake store answers from a list in its spec. Both are plain text in the cluster: made-up
+# values only.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Fake
+metadata:
+  name: test-login
+  namespace: shop
+spec:
+  data:
+    username: made-up-user-9
+    password: made-up-password-9
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: fake
+  namespace: shop
+spec:
+  provider:
+    fake:
+      data:
+      - key: shop/db
+        value: '{"username":"made-up-user-9","password":"made-up-password-9"}'
+---
+# One ExternalSecret over both, with a template: a test of the template that needs no OpenBao.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: template-test
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: fake
+  target:
+    name: template-test
+    template:
+      data:
+        dsn: "postgres://{{ .username }}:{{ .password }}@db.lab.example:5432/shop"
+        from-store: "{{ .store_user }}"
+  data:
+  - secretKey: store_user
+    remoteRef:
+      key: shop/db
+      property: username
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: Fake
+        name: test-login

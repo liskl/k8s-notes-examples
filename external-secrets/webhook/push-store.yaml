@@ -1,0 +1,23 @@
+# A store for pushes: a PushSecret's key is .remoteRef.remoteKey, not .remoteRef.key, so it needs its own
+# url. The body is written out: one JSON object whose field is the Secret's key and whose value is its value
+# (index .remoteRef .remoteRef.remoteKey), which is what the backend stores.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: lab-backend-push
+spec:
+  provider:
+    webhook:
+      url: "http://lab-secrets-backend.backend.svc.cluster.local:8080/v1/secrets/{{ .remoteRef.remoteKey }}"
+      method: POST
+      timeout: 5s
+      body: '{"{{ .remoteRef.secretKey }}": "{{ index .remoteRef .remoteRef.remoteKey }}"}'
+      headers:
+        Authorization: "Bearer {{ .creds.token }}"
+        Content-Type: application/json
+      secrets:
+      - name: creds
+        secretRef:
+          name: backend-token
+          key: token
+          namespace: backend

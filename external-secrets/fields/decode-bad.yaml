@@ -1,0 +1,29 @@
+# Two values the operator refuses: plain text decoded as Base64, and decoded bytes holding a zero
+# byte with nullBytePolicy Fail.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: blob-plain
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  data:
+  - secretKey: plain
+    remoteRef: {key: shop/blob, property: plain, decodingStrategy: Base64}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: blob-nul
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  data:
+  - secretKey: nul
+    remoteRef: {key: shop/blob, property: nul, decodingStrategy: Base64, nullBytePolicy: Fail}

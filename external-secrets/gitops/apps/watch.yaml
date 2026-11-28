@@ -1,0 +1,38 @@
+# Chapter 13: the shop's app, the book's demo image. It reports the password twice, by fingerprint only:
+# from an env var, read once at start, and from the mounted Secret, read again every 2 s.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: watch
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: watch}
+  template:
+    metadata:
+      labels: {app: watch}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+      - name: watch
+        image: ghcr.io/liskl/k8s-notes-examples/external-secrets-demo:1.0.0@sha256:96ca1d1bc751b327c3ec6cb6061c51937372c7ef9a60b8b34f45081c52eae1da
+        args: ["watch"]
+        env:
+        - name: DEMO_ENV
+          value: DB_PASS
+        - name: DEMO_DIR
+          value: /creds
+        - name: DB_PASS
+          valueFrom:
+            secretKeyRef:
+              name: db
+              key: password
+        volumeMounts:
+        - name: creds
+          mountPath: /creds
+          readOnly: true
+      volumes:
+      - name: creds
+        secret:
+          secretName: db

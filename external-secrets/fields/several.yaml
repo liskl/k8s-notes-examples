@@ -1,0 +1,22 @@
+# Several sources in one ExternalSecret: data entries, then dataFrom entries in order. Where two
+# give the same key, data wins over every dataFrom, and a later dataFrom wins over an earlier one.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: merged
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  data:
+  - secretKey: username
+    remoteRef:
+      key: shop/orders/api
+      property: user
+  dataFrom:
+  - extract:
+      key: shop/orders/db
+  - extract:
+      key: shop/db

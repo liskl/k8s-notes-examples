@@ -1,0 +1,40 @@
+# An openBao ClusterSecretStore whose CA names no namespace. This provider counts that as "decided
+# per ExternalSecret", so it does not check the store, and every ExternalSecret on it fails.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: bao-noca
+spec:
+  provider:
+    openBao:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        kubernetes:
+          path: kubernetes
+          role: billing-ob
+          serviceAccountRef:
+            name: openbao-reader
+            namespace: billing
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: invoices-noca
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: bao-noca
+  target:
+    name: invoices-noca
+  data:
+  - secretKey: key
+    remoteRef:
+      key: billing/invoices
+      property: key

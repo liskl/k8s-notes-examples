@@ -1,0 +1,19 @@
+# The same field three ways: the key as chapter 3 wrote it, with the mount's name in front, and with
+# the KV v2 path OpenBao's API uses. The store already names the mount and its version.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: prefixes
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  data:
+  - secretKey: short
+    remoteRef: {key: shop/orders/db, property: username}
+  - secretKey: mount
+    remoteRef: {key: secret/shop/orders/db, property: username}
+  - secretKey: api
+    remoteRef: {key: secret/data/shop/orders/db, property: username}

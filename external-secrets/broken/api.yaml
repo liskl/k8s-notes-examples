@@ -1,0 +1,19 @@
+# The shop's API key: one field of secret/shop/api becomes the Secret shop/api. It works; the files
+# beside it each break it in one line.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: api
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: api
+  data:
+  - secretKey: key
+    remoteRef:
+      key: shop/api
+      property: key

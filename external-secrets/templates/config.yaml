@@ -1,0 +1,33 @@
+# A config file from three secrets in OpenBao: the database login, the API key and the mail server.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: app-config
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    template:
+      data:
+        app.yaml: |
+          database:
+            url: postgres://pg.shop.svc.cluster.local:5432/shop
+            user: {{ .username }}
+            password: {{ .password | quote }}
+          api_key: {{ .key | quote }}
+          mail:
+            host: {{ .host }}
+            port: {{ .port }}
+  data:
+  - secretKey: username
+    remoteRef: {key: shop/db, property: username}
+  - secretKey: password
+    remoteRef: {key: shop/db, property: password}
+  - secretKey: key
+    remoteRef: {key: shop/api, property: key}
+  dataFrom:
+  - extract:
+      key: shop/mail

@@ -1,0 +1,24 @@
+# Layer 3: the shop's ExternalSecrets and its app. It needs a Ready store (layer 2). An ExternalSecret is
+# failed when it says Ready False: safe here, and only here, because its store is a layer ahead and Ready.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps
+  namespace: flux-system
+spec:
+  dependsOn:
+  - name: eso-stores
+  interval: 10m
+  retryInterval: 30s
+  timeout: 2m
+  sourceRef:
+    kind: GitRepository
+    name: examples
+  path: ./external-secrets/gitops/apps
+  prune: true
+  wait: true
+  healthCheckExprs:
+  - apiVersion: external-secrets.io/v1
+    kind: ExternalSecret
+    failed: "status.conditions.exists(c, c.type == 'Ready' && c.status == 'False')"
+    current: "status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')"

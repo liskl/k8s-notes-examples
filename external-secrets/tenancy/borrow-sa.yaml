@@ -1,0 +1,24 @@
+# Billing's own SecretStore that tries to log in as the shop's ServiceAccount. The operator's
+# webhook refuses it: a namespaced store may only name a ServiceAccount of its own namespace.
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: borrowed
+  namespace: billing
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: shop
+          serviceAccountRef:
+            name: openbao-reader
+            namespace: shop

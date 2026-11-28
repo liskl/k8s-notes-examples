@@ -1,0 +1,20 @@
+# A kubernetes.io/tls Secret from a certificate and key kept in OpenBao as PEM text.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: tls
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    template:
+      type: kubernetes.io/tls
+      data:
+        tls.crt: "{{ .crt }}"
+        tls.key: "{{ .key }}"
+  dataFrom:
+  - extract:
+      key: shop/tls

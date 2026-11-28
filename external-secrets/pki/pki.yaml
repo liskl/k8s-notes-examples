@@ -1,0 +1,66 @@
+# The lab's own CA and OpenBao's serving certificate, made by cert-manager.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lab-ca
+  namespace: cert-manager
+spec:
+  isCA: true
+  commonName: lab-ca
+  secretName: lab-ca
+  duration: 87600h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: selfsigned
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: lab-ca
+spec:
+  ca:
+    secretName: lab-ca
+---
+# Every name a client or a Raft peer dials, short and long. Leave out the two wildcards and the peers cannot join.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: openbao-tls
+  namespace: openbao
+spec:
+  secretName: openbao-tls
+  duration: 2160h
+  renewBefore: 360h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  dnsNames:
+  - openbao
+  - openbao.openbao.svc
+  - openbao.openbao.svc.cluster.local
+  - openbao-active.openbao.svc
+  - openbao-active.openbao.svc.cluster.local
+  - "*.openbao-internal.openbao.svc"
+  - "*.openbao-internal.openbao.svc.cluster.local"
+  - localhost
+  ipAddresses:
+  - 127.0.0.1
+  usages:
+  - server auth
+  - client auth
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: lab-ca

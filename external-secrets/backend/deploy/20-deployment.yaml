@@ -27,8 +27,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
-          # The book pins this image by digest.
-          image: ghcr.io/liskl/k8s-notes-examples/lab-secrets-backend:1.0.0
+          # The book's image, pinned by digest.
+          image: ghcr.io/liskl/k8s-notes-examples/lab-secrets-backend:1.0.0@sha256:cd06f6bd62fe47a6e7917f4604b540d0d88b3d041b47b9bc92a8605cd7e8aba4
           imagePullPolicy: IfNotPresent
           args:
             - -seed=/seed/seed.json

@@ -1,0 +1,17 @@
+# Layer 0: OpenBao, from its chart, and the Job that proves it answers. It depends on nothing but the seal
+# key, made by hand before Flux. wait: true holds it until the HelmRelease is Ready and the Job complete.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: openbao
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 30s
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: examples
+  path: ./external-secrets/gitops/openbao
+  prune: true
+  wait: true

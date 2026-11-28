@@ -1,0 +1,24 @@
+# Field Guide 10, chapter 10: the shop's database. Two instances of PostgreSQL 18.7 (the operator's
+# default image, pinned by digest), a database "shop" owned by the role "shop", and one group role
+# "app_rw" that can not log in: every login OpenBao makes is put in it, and the rights on the table
+# go to it alone.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg
+  namespace: db
+spec:
+  instances: 2
+  imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:\
+    c437b7c6c00aa7e66f5d6de1dd83602391fdebd4ff776ffb1ab7aaba5e7351ad"
+  storage:
+    size: 1Gi
+  bootstrap:
+    initdb:
+      database: shop
+      owner: shop
+  managed:
+    roles:
+    - name: app_rw
+      ensure: present
+      login: false

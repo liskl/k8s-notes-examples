@@ -1,0 +1,33 @@
+# The platform's store again, but only for some namespaces. Each condition is one way in: a
+# namespace by name, a namespace that carries a label, or a namespace whose name matches a regular
+# expression. Any one is enough.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: openbao-limited
+spec:
+  conditions:
+  - namespaces:
+    - shop
+  - namespaceSelector:
+      matchLabels:
+        lab.example/mail: "yes"
+  - namespaceRegexes:
+    - "^web(-[0-9]+)?$"
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+        namespace: openbao
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: eso
+          serviceAccountRef:
+            name: openbao-reader
+            namespace: platform

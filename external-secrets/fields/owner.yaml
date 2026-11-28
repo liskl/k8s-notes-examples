@@ -1,0 +1,77 @@
+# The four creation policies, each on its own Secret: Owner (the default), Orphan, Merge into a
+# Secret made by hand, and None. The same value in each, from secret/shop/own.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: own-owner
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: own-owner
+    creationPolicy: Owner
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/own
+      property: password
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: own-orphan
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: own-orphan
+    creationPolicy: Orphan
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/own
+      property: password
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: own-merge
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: own-merge
+    creationPolicy: Merge
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/own
+      property: password
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: own-none
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: own-none
+    creationPolicy: None
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/own
+      property: password

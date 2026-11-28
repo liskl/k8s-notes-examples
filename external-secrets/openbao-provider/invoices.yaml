@@ -1,0 +1,18 @@
+# Billing's invoices key read through the openBao provider's store. Only the store's name changes.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: invoices-bao
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: bao
+  target:
+    name: invoices-bao
+  data:
+  - secretKey: key
+    remoteRef:
+      key: billing/invoices
+      property: key

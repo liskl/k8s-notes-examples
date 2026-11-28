@@ -1,0 +1,40 @@
+# legacy.yaml with the KV v1 mount read as KV v2.
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: legacy
+  namespace: shop
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: legacy
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: shop-wide
+          serviceAccountRef:
+            name: openbao-reader
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: old-db
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: SecretStore
+    name: legacy
+  target:
+    name: old-db
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password

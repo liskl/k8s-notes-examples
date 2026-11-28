@@ -1,0 +1,23 @@
+# The ClusterSecretStore "openbao" with one line missing: the CA's ConfigMap names no namespace. A
+# cluster store has no namespace of its own to look in.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: openbao-noca
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: eso
+          serviceAccountRef:
+            name: openbao-reader
+            namespace: platform

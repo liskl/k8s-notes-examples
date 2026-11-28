@@ -1,0 +1,5 @@
+# Chapter 13: the shop's namespace on this cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop

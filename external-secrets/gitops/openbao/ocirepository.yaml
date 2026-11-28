@@ -1,0 +1,16 @@
+# Chapter 13: the OpenBao chart chapter 2 pulled by hand, as a source. The tag says which version; the
+# digest is what Flux goes by.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: openbao
+  namespace: openbao
+spec:
+  interval: 1h
+  url: oci://ghcr.io/openbao/charts/openbao
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: 0.30.8
+    digest: sha256:91ec229677b4b6bf14cbb45ddbb6a04dd15afd504459fca33f44646287269c66

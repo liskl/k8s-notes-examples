@@ -1,0 +1,22 @@
+# A bug of v2.15.0 (no issue filed yet): a PushSecret on a Webhook store with deletionPolicy: Delete. ESO
+# sends the DELETE without the store's secrets (Authorization: Bearer <no value>), gets 401 for ever, and the
+# PushSecret sticks on its finalizer. Shown once, then the finalizer is taken off by hand.
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: stuck
+  namespace: team-a
+spec:
+  refreshInterval: 1h
+  deletionPolicy: Delete
+  secretStoreRefs:
+  - name: lab-backend-push
+    kind: ClusterSecretStore
+  selector:
+    secret:
+      name: partner
+  data:
+  - match:
+      secretKey: token
+      remoteRef:
+        remoteKey: team-a/stuck

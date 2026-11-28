@@ -1,0 +1,35 @@
+# Finding shop's Secrets instead of naming them: by name, with a regular expression, and by label
+# (the provider's "tags" are the Secret's labels). Each Secret found becomes one key.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: found-by-name
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: shop-secrets
+  target:
+    name: found-by-name
+  dataFrom:
+  - find:
+      name:
+        regexp: "^orders-"
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: found-by-label
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: shop-secrets
+  target:
+    name: found-by-label
+  dataFrom:
+  - find:
+      tags:
+        team: orders

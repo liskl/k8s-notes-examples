@@ -1,0 +1,75 @@
+# Chapter 14: three stores for day two, all as the shop (role shop, chapter 3), all validated every minute
+# instead of every five, so that a page can wait for the next validation.
+# day2-active names the Service that follows the active peer, as every store of the book does.
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: day2-active
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: shop
+          serviceAccountRef:
+            name: openbao-reader
+---
+# day2-any names the Service openbao, which sends a request to any of the three peers, sealed or not.
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: day2-any
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  provider:
+    vault:
+      server: https://openbao.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: shop
+          serviceAccountRef:
+            name: openbao-reader
+---
+# day2-cluster: a ClusterSecretStore that logs in as the shop's ServiceAccount (its namespace named, so the
+# store is really validated), for the switch that stops cluster stores and for the scratch namespace.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: day2-cluster
+spec:
+  refreshInterval: 1m
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        namespace: shop
+        key: ca.crt
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: shop
+          serviceAccountRef:
+            name: openbao-reader
+            namespace: shop

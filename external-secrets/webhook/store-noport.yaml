@@ -1,0 +1,22 @@
+# The url with no port. ESO dials port 443 for http:// too, where the Service has no port, and the store
+# is not Valid.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: lab-backend-noport
+spec:
+  provider:
+    webhook:
+      url: "http://lab-secrets-backend.backend.svc.cluster.local/v1/secrets/{{ .remoteRef.key }}"
+      method: GET
+      timeout: 5s
+      headers:
+        Authorization: "Bearer {{ .creds.token }}"
+      result:
+        jsonPath: "$.{{ .remoteRef.property }}"
+      secrets:
+      - name: creds
+        secretRef:
+          name: backend-token
+          key: token
+          namespace: backend

@@ -1,0 +1,18 @@
+# Billing's own key through the wide store: under billing/, so the policy lets it in.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: own
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao-wide
+  target:
+    name: own
+  data:
+  - secretKey: value
+    remoteRef:
+      key: billing/invoices
+      property: key

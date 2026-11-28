@@ -1,0 +1,39 @@
+# What a missing timeout costs: the same backend with no timeout, and an ExternalSecret on its slow key. With
+# one worker (--concurrent=1) every other ExternalSecret in the cluster waits behind this one call.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: lab-backend-notimeout
+spec:
+  provider:
+    webhook:
+      url: "http://lab-secrets-backend.backend.svc.cluster.local:8080/v1/secrets/{{ .remoteRef.key }}"
+      method: GET
+      headers:
+        Authorization: "Bearer {{ .creds.token }}"
+      result:
+        jsonPath: "$.{{ .remoteRef.property }}"
+      secrets:
+      - name: creds
+        secretRef:
+          name: backend-token
+          key: token
+          namespace: backend
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: stall
+  namespace: team-a
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: lab-backend-notimeout
+  target:
+    name: stall
+  data:
+  - secretKey: value
+    remoteRef:
+      key: fault/slow
+      property: value

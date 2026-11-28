@@ -1,0 +1,24 @@
+# Billing's store moved from the vault provider to the dedicated openBao provider (alpha in
+# v2.15.0, read only). Three lines change: the provider's key, the name of the auth mount's field,
+# and the role, which is its own here because this provider needs one more line of policy.
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: bao
+  namespace: billing
+spec:
+  provider:
+    openBao:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        kubernetes:
+          path: kubernetes
+          role: billing-ob
+          serviceAccountRef:
+            name: openbao-reader

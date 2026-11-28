@@ -1,0 +1,65 @@
+# Cert auth: a client certificate from the lab's CA (the ClusterIssuer lab-ca), made by
+# cert-manager. The store presents it in the TLS handshake with OpenBao; OpenBao's role "billing"
+# in the cert method trusts the lab's CA for one common name only.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: openbao-client
+  namespace: billing
+spec:
+  secretName: openbao-client
+  commonName: billing
+  duration: 2160h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  usages:
+  - client auth
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: lab-ca
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: by-cert
+  namespace: billing
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        cert:
+          path: cert
+          vaultRole: billing
+          clientCert:
+            name: openbao-client
+            key: tls.crt
+          secretRef:
+            name: openbao-client
+            key: tls.key
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: by-cert
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: by-cert
+  target:
+    name: by-cert
+  data:
+  - secretKey: key
+    remoteRef:
+      key: billing/invoices
+      property: key

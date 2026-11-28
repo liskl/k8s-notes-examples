@@ -1,0 +1,15 @@
+# A find with no path: the operator lists the whole mount, which the shop's policy does not allow.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: everything
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - find:
+      name:
+        regexp: "api$"

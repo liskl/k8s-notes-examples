@@ -1,0 +1,18 @@
+# An immutable target: the Secret can never be changed once written.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: frozen
+  namespace: shop
+spec:
+  refreshInterval: 10s
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    immutable: true
+  data:
+  - secretKey: value
+    remoteRef:
+      key: shop/refresh
+      property: value

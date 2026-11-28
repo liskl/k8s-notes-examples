@@ -1,0 +1,60 @@
+# OpenBao chart 0.30.8 (OpenBao v2.7.3): three Raft peers that serve TLS, unsealed by hand (Shamir).
+global:
+  tlsDisable: false      # the chart's probes and addresses use https
+injector:
+  enabled: false         # the chart turns the agent injector on by default; this book does not use it
+server:
+  image:
+    tag: "2.7.3@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9"
+  extraEnvironmentVars:
+    BAO_CACERT: /openbao/userconfig/openbao-tls/ca.crt   # so that bao inside a Pod trusts the lab's CA
+  extraVolumes:
+  - type: secret
+    name: openbao-tls
+  dataStorage:
+    size: 1Gi
+  auditStorage:
+    enabled: true
+    size: 1Gi
+  ha:
+    enabled: true
+    replicas: 3
+    clusterAddr: "https://$(HOSTNAME).openbao-internal.openbao.svc.cluster.local:8201"
+    raft:
+      enabled: true
+      setNodeId: true
+      config: |
+        ui = true
+
+        listener "tcp" {
+          address         = "[::]:8200"
+          cluster_address = "[::]:8201"
+          tls_cert_file   = "/openbao/userconfig/openbao-tls/tls.crt"
+          tls_key_file    = "/openbao/userconfig/openbao-tls/tls.key"
+          tls_auto_reload = true
+        }
+
+        storage "raft" {
+          path = "/openbao/data"
+          retry_join {
+            leader_api_addr     = "https://openbao-0.openbao-internal.openbao.svc.cluster.local:8200"
+            leader_ca_cert_file = "/openbao/userconfig/openbao-tls/ca.crt"
+          }
+          retry_join {
+            leader_api_addr     = "https://openbao-1.openbao-internal.openbao.svc.cluster.local:8200"
+            leader_ca_cert_file = "/openbao/userconfig/openbao-tls/ca.crt"
+          }
+          retry_join {
+            leader_api_addr     = "https://openbao-2.openbao-internal.openbao.svc.cluster.local:8200"
+            leader_ca_cert_file = "/openbao/userconfig/openbao-tls/ca.crt"
+          }
+        }
+
+        audit "file" "file" {
+          description = "Every request and response, as JSON lines"
+          options {
+            file_path = "/openbao/audit/audit.log"
+          }
+        }
+
+        service_registration "kubernetes" {}

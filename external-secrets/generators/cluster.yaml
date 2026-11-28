@@ -1,0 +1,30 @@
+# A ClusterGenerator wraps one generator's spec for every namespace: kind names which, and the spec goes
+# under its own field (passwordSpec, uuidSpec, sshKeySpec).
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: ClusterGenerator
+metadata:
+  name: password
+spec:
+  kind: Password
+  generator:
+    passwordSpec:
+      length: 20
+      symbols: 0
+      noUpper: false
+      allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: api-password
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  target:
+    name: api-password
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: ClusterGenerator
+        name: password

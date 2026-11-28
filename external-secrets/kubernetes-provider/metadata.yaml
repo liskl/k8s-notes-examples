@@ -1,0 +1,44 @@
+# A Secret's labels and annotations instead of its data: metadataPolicy Fetch, with the property
+# naming labels.<key> or annotations.<key>. The second asks for a bare key name, which is not one.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: orders-owner
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: shop-secrets
+  target:
+    name: orders-owner
+  data:
+  - secretKey: owner
+    remoteRef:
+      key: orders-api
+      metadataPolicy: Fetch
+      property: annotations.owner
+  - secretKey: team
+    remoteRef:
+      key: orders-api
+      metadataPolicy: Fetch
+      property: labels.team
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: orders-owner-bad
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: shop-secrets
+  target:
+    name: orders-owner-bad
+  data:
+  - secretKey: team
+    remoteRef:
+      key: orders-api
+      metadataPolicy: Fetch
+      property: team

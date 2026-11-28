@@ -1,0 +1,46 @@
+# The same policy with both holes closed: no ".." in a key, and no generator, which brings its own
+# way in.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: eso-keys-under-namespace
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["external-secrets.io"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["externalsecrets"]
+  validations:
+  - expression: >-
+      !has(object.spec.data) ||
+      object.spec.data.all(d, d.remoteRef.key.startsWith(object.metadata.namespace + '/')
+      && !d.remoteRef.key.contains('..'))
+    message: "spec.data[].remoteRef.key must start with the namespace name and a slash"
+  - expression: >-
+      !has(object.spec.dataFrom) ||
+      object.spec.dataFrom.all(d, !has(d.extract) ||
+      (d.extract.key.startsWith(object.metadata.namespace + '/')
+      && !d.extract.key.contains('..')))
+    message: "spec.dataFrom[].extract.key must start with the namespace name and a slash"
+  - expression: >-
+      !has(object.spec.dataFrom) ||
+      object.spec.dataFrom.all(d, !has(d.find))
+    message: "dataFrom.find is not allowed here"
+  - expression: >-
+      !has(object.spec.dataFrom) ||
+      object.spec.dataFrom.all(d, !has(d.sourceRef) || !has(d.sourceRef.generatorRef))
+    message: "dataFrom.sourceRef.generatorRef is not allowed here"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: eso-keys-under-namespace
+spec:
+  policyName: eso-keys-under-namespace
+  validationActions: ["Deny"]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        lab.example/tenant: "true"

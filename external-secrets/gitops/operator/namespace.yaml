@@ -1,0 +1,5 @@
+# Chapter 13: the operator's namespace, as chapter 1's helm install --create-namespace made it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: external-secrets

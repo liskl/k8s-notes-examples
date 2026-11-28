@@ -1,0 +1,18 @@
+# api.yaml with a key that is not in OpenBao: shop/apikey, where the secret is shop/api.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: api
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: api
+  data:
+  - secretKey: key
+    remoteRef:
+      key: shop/apikey
+      property: key

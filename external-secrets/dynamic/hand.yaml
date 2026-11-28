@@ -1,0 +1,46 @@
+# Field Guide 10, chapter 10: the book's demo in db mode on a login made by hand (the Secret
+# "hand"). It holds one session open and opens one new connection every 5 s, and prints who it is
+# and whether it worked.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hand
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hand
+  template:
+    metadata:
+      labels:
+        app: hand
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: db
+        image: "ghcr.io/liskl/k8s-notes-examples/external-secrets-demo:1.0.0@sha256:\
+          96ca1d1bc751b327c3ec6cb6061c51937372c7ef9a60b8b34f45081c52eae1da"
+        args: ["db"]
+        env:
+        - {name: PGHOST, value: pg-rw.db.svc.cluster.local}
+        - {name: PGPORT, value: "5432"}
+        - {name: PGDATABASE, value: shop}
+        - {name: PGSSLMODE, value: require}
+        - {name: DEMO_DB_USER_FILE, value: /creds/username}
+        - {name: DEMO_DB_PASSWORD_FILE, value: /creds/password}
+        - {name: DEMO_REREAD, value: "true"}
+        - {name: DEMO_EVERY, value: 5s}
+        volumeMounts:
+        - {name: creds, mountPath: /creds, readOnly: true}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+      volumes:
+      - name: creds
+        secret:
+          secretName: hand

@@ -1,0 +1,57 @@
+# The same ExternalSecret in two namespaces, on the referent store. In shop it logs in as
+# shop/openbao-reader, the ServiceAccount the role "shop" is bound to. Billing has no
+# ServiceAccount of that name. The third, in shop, is on the store for the role nobody: the first
+# to find out that the green store cannot work.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db-referent
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao-referent
+  target:
+    name: db-referent
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db-referent
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao-referent
+  target:
+    name: db-referent
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db-nobody
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao-nobody
+  target:
+    name: db-nobody
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password

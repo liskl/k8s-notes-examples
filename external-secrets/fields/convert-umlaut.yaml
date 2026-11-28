@@ -1,0 +1,16 @@
+# A field name with letters outside ASCII: no conversion strategy turns it into a name a Secret can
+# hold.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: odd-umlaut
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - extract:
+      key: shop/umlaut
+      conversionStrategy: Unicode

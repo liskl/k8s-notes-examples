@@ -1,0 +1,23 @@
+# The reader's backend as a store for every namespace. The url is a template: {{ .remoteRef.key }} is the
+# ExternalSecret's key. The token comes from the Secret backend-token (secrets[] names it, the header uses
+# it), the field from result.jsonPath, and timeout bounds every call. Write the port: without it ESO dials 443.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: lab-backend
+spec:
+  provider:
+    webhook:
+      url: "http://lab-secrets-backend.backend.svc.cluster.local:8080/v1/secrets/{{ .remoteRef.key }}"
+      method: GET
+      timeout: 5s
+      headers:
+        Authorization: "Bearer {{ .creds.token }}"
+      result:
+        jsonPath: "$.{{ .remoteRef.property }}"
+      secrets:
+      - name: creds
+        secretRef:
+          name: backend-token
+          key: token
+          namespace: backend

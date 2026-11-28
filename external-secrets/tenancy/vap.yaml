@@ -1,0 +1,41 @@
+# A ValidatingAdmissionPolicy that pins an ExternalSecret to keys under its own namespace's name,
+# in every namespace labelled lab.example/tenant=true. This first version has two holes: see
+# vap-hardened.yaml.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: eso-keys-under-namespace
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["external-secrets.io"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["externalsecrets"]
+  validations:
+  - expression: >-
+      !has(object.spec.data) ||
+      object.spec.data.all(d, d.remoteRef.key.startsWith(object.metadata.namespace + '/'))
+    message: "spec.data[].remoteRef.key must start with the namespace name and a slash"
+  - expression: >-
+      !has(object.spec.dataFrom) ||
+      object.spec.dataFrom.all(d, !has(d.extract) ||
+      d.extract.key.startsWith(object.metadata.namespace + '/'))
+    message: "spec.dataFrom[].extract.key must start with the namespace name and a slash"
+  - expression: >-
+      !has(object.spec.dataFrom) ||
+      object.spec.dataFrom.all(d, !has(d.find))
+    message: "dataFrom.find is not allowed here"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: eso-keys-under-namespace
+spec:
+  policyName: eso-keys-under-namespace
+  validationActions: ["Deny"]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        lab.example/tenant: "true"

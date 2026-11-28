@@ -1,0 +1,18 @@
+# The support team made its own ExternalSecret named mail before the platform's fan-out existed.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mail
+  namespace: support
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: openbao
+  target:
+    name: mail
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shared/mail
+      property: password

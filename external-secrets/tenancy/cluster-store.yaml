@@ -1,0 +1,32 @@
+# The platform's ClusterSecretStore "openbao": one store for every namespace. It logs in to
+# OpenBao's role "eso" as the ServiceAccount platform/openbao-reader, whichever namespace asks, so
+# every namespace reads what the policy shared-read allows: secret/shared/*. Both references name
+# their namespace: the ServiceAccount and the CA.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-reader
+  namespace: platform
+---
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: openbao
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+        namespace: openbao
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: eso
+          serviceAccountRef:
+            name: openbao-reader
+            namespace: platform

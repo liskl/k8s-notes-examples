@@ -1,0 +1,23 @@
+# Chapter 14: a scratch namespace with one ExternalSecret, to take off in the wrong order on purpose.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: scratch
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: leftover
+  namespace: scratch
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: day2-cluster
+  target:
+    name: leftover
+  data:
+  - secretKey: password
+    remoteRef:
+      key: shop/db
+      property: password

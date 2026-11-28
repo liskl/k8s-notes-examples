@@ -1,0 +1,41 @@
+# Billing's store for the shop namespace on east: where (east's API server, by its container's
+# name on the docker network), whom to trust (east's CA) and who to be (lab-reader's token). The
+# CA and the token are both in the Secret east-token, copied from east.
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: east
+  namespace: billing
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: shop
+      server:
+        url: https://east-control-plane:6443
+        caProvider:
+          type: Secret
+          name: east-token
+          key: ca.crt
+      auth:
+        token:
+          bearerToken:
+            name: east-token
+            key: token
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: payments
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: east
+  target:
+    name: payments
+  data:
+  - secretKey: key
+    remoteRef:
+      key: payments
+      property: key

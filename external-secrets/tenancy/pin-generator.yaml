@@ -1,0 +1,18 @@
+# An ExternalSecret whose data comes from a generator, not from a key. The first policy looks only
+# at keys, so it lets this in. A generator brings its own way to a store (chapter 9), so the
+# hardened policy refuses it.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: generated
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  target:
+    name: generated
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: Password
+        name: anything

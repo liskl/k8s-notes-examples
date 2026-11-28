@@ -1,0 +1,56 @@
+# The platform team's store that may write, for every namespace: its ServiceAccount lives in the operator's
+# own namespace, and OpenBao's role "platform-push" is bound to it. Then a ClusterPushSecret that makes one
+# PushSecret "on-call" in each namespace labelled lab.example/on-call=yes.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-pusher
+  namespace: external-secrets
+---
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: openbao-push
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        namespace: openbao
+        key: ca.crt
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: platform-push
+          serviceAccountRef:
+            name: openbao-pusher
+            namespace: external-secrets
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: ClusterPushSecret
+metadata:
+  name: on-call
+spec:
+  pushSecretName: on-call
+  refreshTime: 1m
+  namespaceSelectors:
+  - matchLabels:
+      lab.example/on-call: "yes"
+  pushSecretSpec:
+    refreshInterval: 1h
+    secretStoreRefs:
+    - name: openbao-push
+      kind: ClusterSecretStore
+    selector:
+      secret:
+        name: on-call
+    data:
+    - match:
+        secretKey: pager
+        remoteRef:
+          remoteKey: platform/on-call
+          property: pager

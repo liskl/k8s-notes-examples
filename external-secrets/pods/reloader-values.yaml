@@ -1,0 +1,7 @@
+# Field Guide 10, chapter 11: Reloader v1.4.25 from its chart 2.2.21, the image pinned by digest.
+# The rest is the chart's defaults: it watches every namespace and acts only on workloads that carry
+# its annotations.
+image:
+  digest: sha256:db8b1818f5da373ab85c05b30220fcae80a9ac0532052e6d68a6a5999111f18f
+reloader:
+  reloadStrategy: default

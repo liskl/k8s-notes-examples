@@ -1,0 +1,30 @@
+# dataFrom extract: every field of one secret becomes a key, and with a property, every field of one
+# object in it.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: config-all
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - extract:
+      key: shop/config
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: config-db
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  dataFrom:
+  - extract:
+      key: shop/config
+      property: db

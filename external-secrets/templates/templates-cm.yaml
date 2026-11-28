@@ -1,0 +1,13 @@
+# Templates kept in a ConfigMap, for templateFrom: a config file and a set of annotations.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-templates
+  namespace: shop
+data:
+  db.conf: |
+    user={{ .username }}
+    password={{ .password }}
+  annotations.yaml: |
+    shop.lab.example/owner: "{{ .username }}"
+    shop.lab.example/rotated-by: openbao

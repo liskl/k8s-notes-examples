@@ -1,0 +1,27 @@
+# deletionPolicy: Delete: what ESO pushed, it also takes away, a property at a time or the whole secret
+# when the PushSecret goes.
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: cleanup
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  deletionPolicy: Delete
+  secretStoreRefs:
+  - name: openbao-push
+    kind: SecretStore
+  selector:
+    secret:
+      name: partner
+  data:
+  - match:
+      secretKey: token
+      remoteRef:
+        remoteKey: shop/pushed/cleanup
+        property: token
+  - match:
+      secretKey: client
+      remoteRef:
+        remoteKey: shop/pushed/cleanup
+        property: client

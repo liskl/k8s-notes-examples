@@ -1,0 +1,6 @@
+# Field Guide 10, chapter 10: the CloudNativePG operator chart 0.29.2 (appVersion 1.30.2), its image
+# pinned by digest. The chart writes this string into the Deployment and into OPERATOR_IMAGE_NAME,
+# the image every Cluster copies its instance manager from. Nothing else differs from the chart's
+# defaults.
+image:
+  tag: "1.30.2@sha256:f96f6be3d81ec93819b443c665c575c609342fca840df90d4d87dae314a5b913"

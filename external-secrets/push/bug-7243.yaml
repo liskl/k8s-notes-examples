@@ -1,0 +1,29 @@
+# A known bug of v2.15.0, issue #7243 (fixed on main, in no release): a value that is nested JSON, pushed
+# with no property, makes the controller panic at every reconcile after the first push. Shown on the page
+# as a bug, and removed straight after.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: nested
+  namespace: shop
+stringData:
+  cfg: '{"db":{"host":"made-up-host-1"},"flat":"made-up-flat-1"}'
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: nested
+  namespace: shop
+spec:
+  refreshInterval: 10s
+  secretStoreRefs:
+  - name: openbao-push
+    kind: SecretStore
+  selector:
+    secret:
+      name: nested
+  data:
+  - match:
+      secretKey: cfg
+      remoteRef:
+        remoteKey: shop/pushed/nested

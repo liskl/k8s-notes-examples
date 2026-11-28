@@ -1,0 +1,24 @@
+# A "referent" ClusterSecretStore: its ServiceAccount has no namespace, so each ExternalSecret
+# logs in as the ServiceAccount of that name in its own namespace. The operator cannot know which
+# one when it checks the store, so it does not check it: the store is green without a login.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: openbao-referent
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+        namespace: openbao
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: shop
+          serviceAccountRef:
+            name: openbao-reader

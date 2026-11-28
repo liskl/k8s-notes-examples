@@ -1,0 +1,42 @@
+# Every secret under billing/, found by name, through both providers. The vault provider finds
+# billing/invoices; the openBao provider lists billing/ and then reads "invoices" at the top of
+# the mount.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: found
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: found
+  dataFrom:
+  - find:
+      path: billing
+      name:
+        regexp: ".*"
+    rewrite:
+    - regexp:
+        source: "billing/(.*)"
+        target: "$1"
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: found-bao
+  namespace: billing
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: bao
+  target:
+    name: found-bao
+  dataFrom:
+  - find:
+      path: billing
+      name:
+        regexp: ".*"

@@ -1,0 +1,18 @@
+# api.yaml with a property that is not in the secret: OpenBao holds "key", this asks for "token".
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: api
+  namespace: shop
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: api
+  data:
+  - secretKey: key
+    remoteRef:
+      key: shop/api
+      property: token

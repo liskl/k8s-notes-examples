@@ -1,0 +1,52 @@
+# The limits on what a template may make: a list of more than 10000 items, and output over 1048575
+# bytes.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: too-many
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    template:
+      data:
+        count: "{{ until 10001 | len }}"
+  data:
+  - {secretKey: username, remoteRef: {key: shop/db, property: username}}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: too-big
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    template:
+      data:
+        big: '{{ repeat 600000 "x" }}{{ repeat 600000 "x" }}'
+  data:
+  - {secretKey: username, remoteRef: {key: shop/db, property: username}}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: just-fits
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    template:
+      data:
+        count: "{{ until 10000 | len }}"
+  data:
+  - {secretKey: username, remoteRef: {key: shop/db, property: username}}

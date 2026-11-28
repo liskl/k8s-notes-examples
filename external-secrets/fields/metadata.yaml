@@ -1,0 +1,19 @@
+# metadataPolicy Fetch: read a secret's metadata (its custom metadata and three of OpenBao's own
+# fields), not its data.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: meta
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  data:
+  - secretKey: all
+    remoteRef: {key: shop/orders/db, metadataPolicy: Fetch}
+  - secretKey: team
+    remoteRef: {key: shop/orders/db, metadataPolicy: Fetch, property: team}
+  - secretKey: version
+    remoteRef: {key: shop/orders/db, metadataPolicy: Fetch, property: current_version}

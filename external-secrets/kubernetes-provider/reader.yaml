@@ -1,0 +1,31 @@
+# Billing's way into shop's Secrets: a ServiceAccount in billing, and in shop a Role that may read
+# Secrets and a RoleBinding that gives it to that ServiceAccount.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: shop-reader
+  namespace: billing
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: secret-reader
+  namespace: shop
+rules:
+- apiGroups: [""]
+  resources: ["secrets"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: secret-reader
+  namespace: shop
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: secret-reader
+subjects:
+- kind: ServiceAccount
+  name: shop-reader
+  namespace: billing

@@ -1,0 +1,21 @@
+# A PushSecret of the shop's own on the platform team's ClusterSecretStore: the partner's token, shared
+# under secret/platform/partner.
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: to-platform
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRefs:
+  - name: openbao-push
+    kind: ClusterSecretStore
+  selector:
+    secret:
+      name: partner
+  data:
+  - match:
+      secretKey: token
+      remoteRef:
+        remoteKey: platform/partner
+        property: token

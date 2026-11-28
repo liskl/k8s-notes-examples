@@ -1,0 +1,72 @@
+# Three generators that cannot work: more digits and symbols than the length, the same key twice, and an
+# ExternalSecret that names a ClusterGenerator with the kind Password.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: too-short
+  namespace: shop
+spec:
+  length: 6
+  digits: 4
+  symbols: 4
+  noUpper: false
+  allowRepeat: true
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: twice
+  namespace: shop
+spec:
+  length: 16
+  noUpper: false
+  allowRepeat: true
+  secretKeys: [token, token]
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: too-short
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  target:
+    name: too-short
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: Password
+        name: too-short
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: twice
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  target:
+    name: twice
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: Password
+        name: twice
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: wrong-kind
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  target:
+    name: wrong-kind
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: Password
+        name: password

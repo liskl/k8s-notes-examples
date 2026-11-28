@@ -1,0 +1,29 @@
+# Billing's own way in, the shop's pattern again: a ServiceAccount that OpenBao's role "billing"
+# is bound to, and a SecretStore that logs in as it.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-reader
+  namespace: billing
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: openbao
+  namespace: billing
+spec:
+  provider:
+    vault:
+      server: https://openbao-active.openbao.svc.cluster.local:8200
+      path: secret
+      version: v2
+      caProvider:
+        type: ConfigMap
+        name: openbao-ca
+        key: ca.crt
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: billing
+          serviceAccountRef:
+            name: openbao-reader

@@ -1,0 +1,72 @@
+# The fault switches: one ExternalSecret each on the keys that answer badly on purpose.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: fault-500
+  namespace: team-a
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: lab-backend
+  target:
+    name: fault-500
+  data:
+  - secretKey: value
+    remoteRef:
+      key: fault/500
+      property: value
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: fault-badjson
+  namespace: team-a
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: lab-backend
+  target:
+    name: fault-badjson
+  data:
+  - secretKey: value
+    remoteRef:
+      key: fault/badjson
+      property: value
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: fault-huge
+  namespace: team-a
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: lab-backend
+  target:
+    name: fault-huge
+  data:
+  - secretKey: value
+    remoteRef:
+      key: fault/huge
+      property: value
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: fault-304
+  namespace: team-a
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: lab-backend
+  target:
+    name: fault-304
+  data:
+  - secretKey: value
+    remoteRef:
+      key: fault/304
+      property: value

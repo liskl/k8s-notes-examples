@@ -1,0 +1,21 @@
+# One key of the Secret "partner" pushed into OpenBao: its key "token" becomes the property "token" of
+# secret/shop/pushed/partner.
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: partner
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRefs:
+  - name: openbao-push
+    kind: SecretStore
+  selector:
+    secret:
+      name: partner
+  data:
+  - match:
+      secretKey: token
+      remoteRef:
+        remoteKey: shop/pushed/partner
+        property: token

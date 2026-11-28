@@ -1,0 +1,23 @@
+# The UUID generator has no fields: one key, uuid, a random (version 4) UUID.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: UUID
+metadata:
+  name: request-id
+  namespace: shop
+spec: {}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: request-id
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  target:
+    name: request-id
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: UUID
+        name: request-id

@@ -1,0 +1,7 @@
+# Chapter 13, the wrong way: the operator, the store and the app in one list.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../operator
+- ../stores
+- ../apps

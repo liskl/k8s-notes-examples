@@ -1,0 +1,16 @@
+# Field Guide 10, chapter 10: the same in billing, which has no ServiceAccount orders-db.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: orders-db-cluster
+  namespace: billing
+spec:
+  refreshInterval: 10m
+  target:
+    name: orders-db-cluster
+  dataFrom:
+  - sourceRef:
+      generatorRef:
+        apiVersion: generators.external-secrets.io/v1alpha1
+        kind: ClusterGenerator
+        name: orders-db

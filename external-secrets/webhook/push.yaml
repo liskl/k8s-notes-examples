@@ -1,0 +1,57 @@
+# Team A pushes its partner token into the backend, then reads it back twice: once keeping the Secret if the
+# key goes (deletionPolicy Retain, the default), once deleting it (Delete).
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: partner
+  namespace: team-a
+spec:
+  refreshInterval: 1h
+  secretStoreRefs:
+  - name: lab-backend-push
+    kind: ClusterSecretStore
+  selector:
+    secret:
+      name: partner
+  data:
+  - match:
+      secretKey: token
+      remoteRef:
+        remoteKey: team-a/partner
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: partner-retain
+  namespace: team-a
+spec:
+  refreshInterval: 10s
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: lab-backend
+  target:
+    name: partner-retain
+  data:
+  - secretKey: token
+    remoteRef:
+      key: team-a/partner
+      property: token
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: partner-delete
+  namespace: team-a
+spec:
+  refreshInterval: 10s
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: lab-backend
+  target:
+    name: partner-delete
+    deletionPolicy: Delete
+  data:
+  - secretKey: token
+    remoteRef:
+      key: team-a/partner
+      property: token

@@ -1,0 +1,23 @@
+# decodingStrategy: values that were stored base64-encoded, decoded (or not) on the way into the
+# Secret.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: blob
+  namespace: shop
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  data:
+  - secretKey: base64
+    remoteRef: {key: shop/blob, property: b64, decodingStrategy: Base64}
+  - secretKey: base64url
+    remoteRef: {key: shop/blob, property: url, decodingStrategy: Base64URL}
+  - secretKey: auto
+    remoteRef: {key: shop/blob, property: b64, decodingStrategy: Auto}
+  - secretKey: auto-plain
+    remoteRef: {key: shop/blob, property: plain, decodingStrategy: Auto}
+  - secretKey: none
+    remoteRef: {key: shop/blob, property: b64, decodingStrategy: None}

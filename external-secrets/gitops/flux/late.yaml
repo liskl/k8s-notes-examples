@@ -1,0 +1,62 @@
+# Chapter 13: does wait: true wait for an ExternalSecret? Three Kustomizations, each around one ExternalSecret,
+# applied while the operator's controller is at zero replicas. late-plain has wait: true alone.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: late-plain
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 30s
+  timeout: 1m
+  sourceRef:
+    kind: GitRepository
+    name: examples
+  path: ./external-secrets/gitops/late/plain
+  prune: true
+  wait: true
+---
+# late-checked adds the expressions of the apps layer.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: late-checked
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 30s
+  timeout: 1m
+  sourceRef:
+    kind: GitRepository
+    name: examples
+  path: ./external-secrets/gitops/late/checked
+  prune: true
+  wait: true
+  healthCheckExprs:
+  - apiVersion: external-secrets.io/v1
+    kind: ExternalSecret
+    failed: "status.conditions.exists(c, c.type == 'Ready' && c.status == 'False')"
+    current: "status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')"
+---
+# late-copied has the pair many repositories copy, written for the old API version (Flux matches the
+# group only, so it still applies to v1 objects).
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: late-copied
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 30s
+  timeout: 1m
+  sourceRef:
+    kind: GitRepository
+    name: examples
+  path: ./external-secrets/gitops/late/copied
+  prune: true
+  wait: true
+  healthCheckExprs:
+  - apiVersion: external-secrets.io/v1beta1
+    kind: ExternalSecret
+    failed: "status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')"
+    current: "status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')"
