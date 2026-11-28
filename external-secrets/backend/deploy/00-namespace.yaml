@@ -1,0 +1,5 @@
+# The backend's own namespace: its Pod, its Service, its seed and its token live here.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: backend
