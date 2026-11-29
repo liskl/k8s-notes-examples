@@ -47,3 +47,35 @@ zone that exists only in the lab.
 
 The two images are built once, by this repo's `external-secrets-backend` and `external-secrets-demo-image`
 workflows, and the manifests name them by digest.
+
+## A note on edition 1.0: chapter 14's clean-up empties the whole lab
+
+The last pages of chapter 14 ("taking the operator off" to "taking everything else off") put the lab back as No. 00 left
+it. They are written for a lab that holds only this book, and several of their commands do not stop at what
+the book installed. If the lab holds anything else (another field guide's install, an app of your own), read
+this before typing them:
+
+- **The Helm loop** uninstalls every release in every namespace except `kgateway`, `kgateway-crds` and
+  `cert-manager`, and deletes each release's namespace. Look first with `helm list --all-namespaces`. The
+  book's own releases there are `cnpg` in `cnpg-system` and `reloader` in `reloader`, so on a shared lab type
+  these in place of the loop:
+
+  ```
+  helm uninstall -n cnpg-system cnpg --wait && kubectl delete namespace cnpg-system --wait
+  helm uninstall -n reloader reloader --wait && kubectl delete namespace reloader --wait
+  ```
+
+- **The namespace loop** deletes `shop`, `billing`, `web`, `platform`, `db`, `backend` and `scratch` with
+  everything in them. They are the book's, but the names are common ones.
+- **The deletes with `--all --all-namespaces`** remove every ExternalSecret, PushSecret, ClusterPushSecret,
+  SecretStore and ClusterSecretStore on the cluster, then every Certificate, and `kubectl delete
+  clusterissuers --all` every ClusterIssuer. The book's own cert-manager objects are the ClusterIssuers
+  `selfsigned` and `lab-ca` and the Certificates `lab-ca` (in `cert-manager`), `openbao-tls` (in `openbao`)
+  and `openbao-client` (in `billing`). On a shared lab, list first (`kubectl get certificates,clusterissuers
+  --all-namespaces`) and delete those by name.
+- **cert-manager, OpenBao and the operator go too**, with their namespaces and the operator's kinds. If
+  something else on the lab needs cert-manager, stop before `helm uninstall cert-manager`; the last page's
+  counts will then not match chapter 1's, and that is expected.
+
+On a fresh No. 00 lab that holds only this book, type the pages as printed: the last page's proof passes. A
+later edition will name what it removes.
