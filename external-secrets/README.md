@@ -50,7 +50,7 @@ workflows, and the manifests name them by digest.
 
 ## A note on edition 1.0: chapter 14's clean-up empties the whole lab
 
-The last pages of chapter 14 ("taking it off" and "taking everything else off") put the lab back as No. 00 left
+The last pages of chapter 14 ("taking the operator off" to "taking everything else off") put the lab back as No. 00 left
 it. They are written for a lab that holds only this book, and several of their commands do not stop at what
 the book installed. If the lab holds anything else (another field guide's install, an app of your own), read
 this before typing them:
