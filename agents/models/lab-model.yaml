@@ -17,7 +17,8 @@ spec:
     spec:
       containers:
         - name: lab-model
-          image: ghcr.io/liskl/k8s-notes-examples/lab-model@sha256:c8c9b4531f1c7469d5281033ab8d69b537dad04b8874600585d0818bb60f7467
+          image: "ghcr.io/liskl/k8s-notes-examples/lab-model@sha256:\
+            c8c9b4531f1c7469d5281033ab8d69b537dad04b8874600585d0818bb60f7467"
           ports:
             - containerPort: 8080
           readinessProbe:

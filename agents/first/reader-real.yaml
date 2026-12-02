@@ -1,5 +1,5 @@
-# Chapter 8, step 7: the same three tools on the real model (lab-chat, gemma4:e4b on the workstation). Deleted at the end
-# of the step. The real model's words differ from run to run, so the step checks only that a tool ran.
+# Chapter 8, step 7: the same three tools on the real model (lab-chat, gemma4:e4b, on the workstation).
+# Deleted at the end of the step. The words differ from run to run, so the step checks only a tool.
 apiVersion: api.kagent.dev/v1alpha3
 kind: AgentTemplate
 metadata:

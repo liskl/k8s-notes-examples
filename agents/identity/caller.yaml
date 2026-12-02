@@ -1,6 +1,7 @@
 # A caller in namespace callers: a ServiceAccount, and a Pod whose projected volume holds a pod certificate
 # (signer podidentity.podcert.ate.dev/identity) and the trust bundle of the router's service name.
-# The router admits the Pod only if its SPIFFE id is on the router's allow list (spiffe://cluster.local/ns/callers/sa/caller).
+# The router admits the Pod only if its SPIFFE id is on the router's allow list:
+# spiffe://cluster.local/ns/callers/sa/caller.
 apiVersion: v1
 kind: Namespace
 metadata:

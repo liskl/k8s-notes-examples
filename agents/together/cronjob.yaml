@@ -1,5 +1,6 @@
-# Chapter 10: an agent on a schedule, called from outside kagent. The Pod holds a ServiceAccount token whose audience is
-# kagent-invocation; the controller checks it with a TokenReview (the overlay in authority/ turns that on).
+# Chapter 10: an agent on a schedule, called from outside kagent. The Pod holds a ServiceAccount
+# token whose audience is kagent-invocation; the controller checks it with a TokenReview (the
+# overlay in authority/ turns that on).
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -35,11 +36,16 @@ spec:
               args:
                 - |
                   set -eu
-                  body='{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{"message":{"messageId":"'$(cat /proc/sys/kernel/random/uuid)'","role":"ROLE_USER","parts":[{"text":"Say good morning in four words."}]}}}'
+                  id=$(cat /proc/sys/kernel/random/uuid)
+                  text='Say good morning in four words.'
+                  msg='{"messageId":"'$id'","role":"ROLE_USER","parts":[{"text":"'$text'"}]}'
+                  body='{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{"message":'$msg'}}'
                   curl -sS --fail-with-body --max-time 300 \
                     -H "Authorization: Bearer $(cat /var/run/secrets/kagent/token)" \
                     -H 'A2A-Version: 1.0' -H 'Content-Type: application/json' \
-                    -d "$body" http://kagent-controller.kagent.svc.cluster.local:8083/agents/kagent/reader > /tmp/reply.json
+                    -d "$body" \
+                    http://kagent-controller.kagent.svc.cluster.local:8083/agents/kagent/reader \
+                    > /tmp/reply.json
                   grep -q '"TASK_STATE_COMPLETED"' /tmp/reply.json || { cat /tmp/reply.json; exit 1; }
                   echo "completed"
               volumeMounts:

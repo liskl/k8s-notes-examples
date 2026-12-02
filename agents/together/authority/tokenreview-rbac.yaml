@@ -1,5 +1,6 @@
-# The chart adds this only when serviceAccount.authority is set: the controller checks a caller's ServiceAccount token
-# with a TokenReview, so it needs to create them. The base was rendered without the setting, so the overlay adds it.
+# The chart adds this only when serviceAccount.authority is set: the controller checks a caller's
+# ServiceAccount token with a TokenReview, so it needs to create them. The base was rendered
+# without the setting, so the overlay adds it.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:

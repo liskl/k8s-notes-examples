@@ -1,5 +1,5 @@
-# The AgentTemplate: what the agent is, with no model (the program makes its own calls). Its name is what the
-# Agent refers to, the same way the reader's agents refer to cluster-reader.
+# The AgentTemplate: what the agent is, with no model (the program makes its own calls).
+# The Agent refers to it by name, as the reader's agents refer to cluster-reader.
 apiVersion: api.kagent.dev/v1alpha3
 kind: AgentTemplate
 metadata:

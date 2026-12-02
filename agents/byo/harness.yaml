@@ -1,7 +1,6 @@
-# The bring-your-own Harness for chapter 12: kagent starts this image as it is, with the command given.
-# The image is the book's lab-agent, named by digest (the API server refuses a tag). MODEL_URL and MODEL are
-# the program's settings: the scripted model's /v1 and its name. Compare the default Harness, kagent-default,
-# which has spec.kagent and no workload.
+# The bring-your-own Harness for chapter 12. kagent starts the image as it is, with the
+# command given. The image is the book's lab-agent, by digest (the API server refuses a tag).
+# MODEL_URL and MODEL are the program's settings. The default Harness is kagent-default.
 apiVersion: api.kagent.dev/v1alpha3
 kind: Harness
 metadata:
@@ -10,7 +9,8 @@ metadata:
 spec:
   byo: {}
   workload:
-    image: ghcr.io/liskl/k8s-notes-examples/lab-agent@sha256:b44a3ed5fa36765bfef01cfdc51075d64ba2c8a055e8ff50325c9014756a399f
+    image: "ghcr.io/liskl/k8s-notes-examples/lab-agent@sha256:\
+      b44a3ed5fa36765bfef01cfdc51075d64ba2c8a055e8ff50325c9014756a399f"
     command: ["/lab-agent"]
   env:
     - name: MODEL_URL

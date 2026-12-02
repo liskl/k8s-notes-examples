@@ -1,5 +1,6 @@
-# Chapter 11: a copy of the scripted model's ModelConfig twice, once without streaming and once with it, and an Agent on
-# each. One turn on each writes a different number of rows and updates (the page counts them).
+# Chapter 11: a copy of the scripted model's ModelConfig twice, once without streaming and once
+# with it, and an Agent on each. One turn on each writes a different number of rows and updates
+# (the page counts them).
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
 metadata:

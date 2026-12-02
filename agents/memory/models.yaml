@@ -1,4 +1,4 @@
-# The embedding models chapter 13's memory uses. The book's scripted embeddings are lab-model's /v1/embeddings
+# The embedding models for chapter 13's memory. The scripted ones are lab-model's /v1/embeddings,
 # through kagent's OpenAI provider; the real ones are nomic-embed-text on Ollama.
 #   embed-script  lab-model, 768 wide: texts that share words point the same way
 #   embed-real    nomic-embed-text on the workstation's Ollama

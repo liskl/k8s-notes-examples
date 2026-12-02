@@ -1,4 +1,5 @@
-# Chapter 9: the cost of binding the whole server. No tools list: every tool of kagent-tool-server is offered.
+# Chapter 9: the cost of binding the whole server. No tools list: every tool of kagent-tool-server
+# is offered.
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
 metadata:

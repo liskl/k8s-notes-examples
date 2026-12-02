@@ -1,5 +1,5 @@
-# The model's origin, granted to the agents that name this policy. A bring-your-own agent with no modelConfig
-# has no egress of its own: the program calls the URL in MODEL_URL, so the grant names it.
+# The model's origin, granted to the agents that name this policy. A bring-your-own agent
+# with no modelConfig has no egress of its own: the program calls the URL in MODEL_URL.
 apiVersion: api.kagent.dev/v1alpha3
 kind: EgressPolicy
 metadata:

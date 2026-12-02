@@ -1,5 +1,5 @@
-# The memory Harness for chapter 13: memory is a setting of spec.kagent, so this Harness is kagent's kind and
-# cannot be bring-your-own. ttlDays sets expires_at only: nothing prunes a row.
+# The memory Harness for chapter 13. Memory is a setting of spec.kagent, so this Harness is
+# kagent's kind, not bring-your-own. ttlDays sets expires_at only: nothing prunes a row.
 apiVersion: api.kagent.dev/v1alpha3
 kind: Harness
 metadata:

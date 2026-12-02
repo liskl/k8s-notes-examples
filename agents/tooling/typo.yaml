@@ -1,5 +1,5 @@
-# Chapter 9: an Agent that binds a name the server does not have: k8s_get_resource, with no s (the server's is
-# k8s_get_resources). It is Ready, with no warning.
+# Chapter 9: an Agent that binds a name the server does not have: k8s_get_resource, with no s (the
+# server's is k8s_get_resources). It is Ready, with no warning.
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
 metadata:

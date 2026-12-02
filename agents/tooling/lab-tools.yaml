@@ -1,5 +1,6 @@
-# Chapter 9: the book's own MCP server (lab-tools, agents/tools in this repo) in its own namespace, with a
-# ServiceAccount that may list Pods in one namespace only (rbac.yaml). Served at /mcp on port 3000.
+# Chapter 9: the book's own MCP server (lab-tools, agents/tools in this repo) in its own
+# namespace, with a ServiceAccount that may list Pods in one namespace only (rbac.yaml). Served at
+# /mcp on port 3000.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -27,7 +28,8 @@ spec:
       serviceAccountName: lab-tools
       containers:
       - name: lab-tools
-        image: ghcr.io/liskl/k8s-notes-examples/lab-tools@sha256:d905711d924b2cc192c4cbe0858ceaf8167d735b1a84d29df0511c538e7dea34
+        image: "ghcr.io/liskl/k8s-notes-examples/lab-tools@sha256:\
+          d905711d924b2cc192c4cbe0858ceaf8167d735b1a84d29df0511c538e7dea34"
         ports:
         - {name: mcp, containerPort: 3000}
         readinessProbe:

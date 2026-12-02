@@ -1,5 +1,5 @@
-# Chapter 11: an Agent with no tools of its own that runs bash. It names no EgressPolicy, so its bash calls reach only
-# the origins its model and tools need.
+# Chapter 11: an Agent with no tools of its own that runs bash. It names no EgressPolicy, so its
+# bash calls reach only the origins its model and tools need.
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
 metadata:

@@ -1,4 +1,4 @@
-# Chapter 10: an answer that must be JSON of a given shape. The runtime checks the final text; a failed check fails the task.
+# Chapter 10: an answer that must be JSON of a given shape. A failed check fails the whole task.
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
 metadata:

@@ -4,3 +4,4 @@ resources:
   - rendered.yaml
 patches:
   - path: rustfs-keys.yaml
+  - path: rustfs-node.yaml
