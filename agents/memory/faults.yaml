@@ -98,12 +98,12 @@ spec:
     inline:
       modelConfig:
         name: chat-ollama
-      description: Chapter 13's agent whose chat and memory both use Ollama, and the memory host is dead.
+      description: "Chapter 13's agent, with chat and memory both on Ollama and the memory host dead."
       systemPrompt: |
         You are a short, plain helper. Answer in at most two sentences.
 ---
-# The fix for the dead host: chat on the OpenAI provider (the scripted model), with the same memory Harness. Memory
-# still reads its embeddings from the dead host, so recall fails and is logged; the chat itself answers.
+# The fix for the dead host: chat on the OpenAI provider (the scripted model), same memory Harness.
+# Memory still reads its embeddings from the dead host, so recall fails and is logged. The chat answers.
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
 metadata:

@@ -1,5 +1,5 @@
-# The real-model variant of chapter 12's agent: the same program and image, with MODEL_URL at the workstation's
-# Ollama, through its /v1 (the OpenAI-compatible API), and its model. Its egress names the Ollama origin.
+# The real-model variant of chapter 12's agent: the same program and image, with MODEL_URL at
+# the workstation's Ollama (its /v1, the OpenAI-compatible API) and its model. Egress names Ollama.
 apiVersion: api.kagent.dev/v1alpha3
 kind: EgressPolicy
 metadata:
@@ -17,7 +17,8 @@ metadata:
 spec:
   byo: {}
   workload:
-    image: ghcr.io/liskl/k8s-notes-examples/lab-agent@sha256:b44a3ed5fa36765bfef01cfdc51075d64ba2c8a055e8ff50325c9014756a399f
+    image: "ghcr.io/liskl/k8s-notes-examples/lab-agent@sha256:\
+      b44a3ed5fa36765bfef01cfdc51075d64ba2c8a055e8ff50325c9014756a399f"
     command: ["/lab-agent"]
   env:
     - name: MODEL_URL

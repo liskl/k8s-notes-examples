@@ -1,6 +1,7 @@
-# Chapter 11: a model server that accepts a connection and never answers. It is not a model: a ModelConfig points at it so
-# a turn can hang, and the reader can see what a hung turn looks like and cancel it. busybox nc listens on 8080 and
-# keeps the connection open (each one runs sleep, which never answers).
+# Chapter 11: a model server that accepts a connection and never answers. It is not a model: a
+# ModelConfig points at it so a turn can hang, and the reader can see what a hung turn looks like
+# and cancel it. busybox nc listens on 8080 and keeps the connection open (each one runs sleep,
+# which never answers).
 apiVersion: v1
 kind: Pod
 metadata:

@@ -1,5 +1,6 @@
-# Chapter 11: a door for the kagent UI on No. 00's Gateway. The route serves the UI's own paths (/, /api, /a2a/, /mcp)
-# on the host kagent.localhost, through the same Gateway that carries the lab's other apps. Removed at the end of the chapter.
+# Chapter 11: a door for the kagent UI on No. 00's Gateway. The route serves the UI's own paths
+# (/, /api, /a2a/, /mcp) on the host kagent.localhost, through the same Gateway that carries the
+# lab's other apps. Removed at the end of the chapter.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

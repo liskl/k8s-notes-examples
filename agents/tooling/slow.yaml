@@ -1,4 +1,5 @@
-# Chapter 9: an Agent that binds lab-tools' slow tool, which waits for the seconds it is given before it answers.
+# Chapter 9: an Agent that binds lab-tools' slow tool, which waits for the seconds it is given
+# before it answers.
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
 metadata:

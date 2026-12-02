@@ -31,12 +31,16 @@ pod certificates, the actors' JWT pool and CA pool with a copy of its root, the 
 ConfigMap `ate-api-authentication`, the object store's keys (`rustfs-credentials`) and two database
 logins. The book does each one with you.
 
-## The one patch
+## The two patches
 
 The `substrate` chart writes the object store's keys into three pod specs as plain values, and its
 default is a well-known pair. `rustfs-keys.yaml` in `substrate/` and `substrate-kagent/` replaces
 those values with references to the Secret `rustfs-credentials`, so the keys you generate never sit
 in a file.
+
+`rustfs-node.yaml`, in the same two bases, keeps the lab's one object store on the node you label
+`k8s-notes.lab/state=here` (the database, `lab/db.yaml`, selects the same label), so that chapter 6
+can stop another node. Without the label on a node, both stay Pending.
 
 ## What Helm did that you now do
 

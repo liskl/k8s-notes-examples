@@ -1,4 +1,4 @@
-# Chapter 10: a second level of subagents. The middle template is fine on its own; the Agent that uses it is refused.
+# Chapter 10: a second level of subagents. The middle template is fine; the Agent on top is refused.
 apiVersion: api.kagent.dev/v1alpha3
 kind: AgentTemplate
 metadata:

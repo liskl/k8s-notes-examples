@@ -8,7 +8,8 @@ workerSelector:
     workload: gvisor
 containers:
   - name: asker
-    image: ghcr.io/liskl/k8s-notes-examples/lab-actor@sha256:52ae813a47ad4177e6502933d0417698cb1c581a86f8931df162d4e3194cb3ba
+    image: "ghcr.io/liskl/k8s-notes-examples/lab-actor@sha256:\
+      52ae813a47ad4177e6502933d0417698cb1c581a86f8931df162d4e3194cb3ba"
     command: [/lab-actor]
     env:
       - name: MODEL_URL

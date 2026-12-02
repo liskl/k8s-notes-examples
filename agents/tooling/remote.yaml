@@ -1,5 +1,5 @@
-# Chapter 9: the RemoteMCPServer for lab-tools. The URL is the full Service name, because a sandbox resolves
-# nothing shorter (short-name.yaml shows the short one failing).
+# Chapter 9: the RemoteMCPServer for lab-tools. The URL is the full Service name, because a
+# sandbox resolves nothing shorter (short-name.yaml shows the short one failing).
 apiVersion: api.kagent.dev/v1alpha3
 kind: RemoteMCPServer
 metadata:

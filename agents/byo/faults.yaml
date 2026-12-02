@@ -1,6 +1,6 @@
-# Chapter 12's two faults, applied on their own by the chapter (never with the rest of this folder).
-#   tally-no-egress  the same agent, without the egress grant: Ready, and the turn fails to reach the model
-#   tally-port      the Harness serves A2A on a port kagent did not choose: Ready, and calls fail at the router
+# Chapter 12's two faults, applied on their own by the chapter.
+#   tally-no-egress  the same agent with no egress grant: Ready, but the turn cannot reach the model
+#   tally-port       serves A2A on a port kagent did not choose: Ready, and calls fail at the router
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
 metadata:
@@ -21,7 +21,8 @@ metadata:
 spec:
   byo: {}
   workload:
-    image: ghcr.io/liskl/k8s-notes-examples/lab-agent@sha256:b44a3ed5fa36765bfef01cfdc51075d64ba2c8a055e8ff50325c9014756a399f
+    image: "ghcr.io/liskl/k8s-notes-examples/lab-agent@sha256:\
+      b44a3ed5fa36765bfef01cfdc51075d64ba2c8a055e8ff50325c9014756a399f"
     command: ["/lab-agent"]
   env:
     - name: MODEL_URL

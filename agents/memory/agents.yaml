@@ -1,5 +1,5 @@
-# Chapter 13's agents. notes and notes-other share the Harness kagent-memory; notes-real is the real-model
-# variant on kagent-memory-real. The scripted chat model is lab-script; notes-real uses lab-chat.
+# Chapter 13's agents. notes and notes-other share kagent-memory. notes-real is the real-model
+# variant, on kagent-memory-real. The scripted chat model is lab-script; notes-real uses lab-chat.
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
 metadata:

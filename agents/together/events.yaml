@@ -1,4 +1,4 @@
-# Chapter 10: the helper that reads Events. One AgentTemplate with one tool, bound into a lead as a Shared subAgent.
+# Chapter 10: the helper that reads Events. One tool, bound into a lead as a Shared subAgent.
 apiVersion: api.kagent.dev/v1alpha3
 kind: AgentTemplate
 metadata:
@@ -32,7 +32,8 @@ spec:
         name: lab-script
       description: Answers questions about the lab and hands Event reading to a helper.
       systemPrompt: |
-        You answer questions about a Kubernetes lab. For anything about Events, hand over to the events helper and pass on its answer.
+        You answer questions about a Kubernetes lab. For anything about Events, hand over to the
+        events helper and pass on its answer.
       tools:
         - subAgent:
             name: events

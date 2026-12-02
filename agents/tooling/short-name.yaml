@@ -1,5 +1,6 @@
-# Chapter 9: a RemoteMCPServer with a short Service name, and an Agent that uses it. The controller resolves the
-# short name (discovery succeeds); the agent's sandbox does not (the tool is left out of the turn).
+# Chapter 9: a RemoteMCPServer with a short Service name, and an Agent that uses it. The
+# controller resolves the short name (discovery succeeds); the agent's sandbox does not (the tool
+# is left out of the turn).
 apiVersion: api.kagent.dev/v1alpha3
 kind: RemoteMCPServer
 metadata:

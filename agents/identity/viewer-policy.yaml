@@ -1,4 +1,5 @@
-# An access policy for atespace agents: the ServiceAccount ops/alice may view it (list actors, not create them).
+# An access policy for atespace agents: ServiceAccount ops/alice may view it
+# (list actors, not create them).
 # Created by the shared identity, as the bootstrap owner; the caller's own token is then checked against it.
 bindings:
 - role: viewer
