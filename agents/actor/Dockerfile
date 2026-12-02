@@ -14,7 +14,7 @@ RUN go vet ./... && go test ./...
 ARG TARGETOS TARGETARCH TAG=dev
 RUN GOOS=$TARGETOS GOARCH=$TARGETARCH \
     go build -trimpath -ldflags="-s -w -X main.version=$TAG" -o /out/lab-actor . \
-    && mkdir /out/data
+    && mkdir /out/data /out/state
 
 FROM gcr.io/distroless/static-debian13:nonroot@$STATIC_DIGEST
 ARG TAG=dev
@@ -24,5 +24,8 @@ LABEL org.opencontainers.image.source="$SOURCE" \
 COPY --from=build /out/lab-actor /lab-actor
 # The durable directory a template mounts here must belong to the user.
 COPY --from=build --chown=65532:65532 /out/data /data
+# The root filesystem's counter. Not /tmp: gVisor mounts a tmpfs of its own there, which no snapshot of the
+# root filesystem holds.
+COPY --from=build --chown=65532:65532 /out/state /state
 USER 65532:65532
 ENTRYPOINT ["/lab-actor"]
