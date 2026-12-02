@@ -3,7 +3,7 @@
 // It counts each call in three places, so a page can show what a suspend keeps:
 //
 //	memory   a variable in the process      kept by fidelity MEMORY
-//	rootfs   a file under /tmp              kept by ROOTFS and MEMORY
+//	rootfs   a file under /state            kept by ROOTFS and MEMORY
 //	data     a file under the durable dir   kept by all three
 //
 // and it carries a few probes for the sandbox chapters: what a name resolves to, what a URL
@@ -175,8 +175,9 @@ func newActor(dataDir, rootDir string) *actor {
 func main() {
 	listen := flag.String("listen", ":80", "address to listen on")
 	data := flag.String("data", "/data", "the durable directory")
+	root := flag.String("root", "/state", "a plain directory on the root filesystem (not /tmp: gVisor mounts its own tmpfs there)")
 	flag.Parse()
-	a := newActor(*data, os.TempDir())
+	a := newActor(*data, *root)
 	log.Printf("lab-actor %s: boot %s, listening on %s", version, a.boot, *listen)
 	log.Fatal(http.ListenAndServe(*listen, a.routes()))
 }

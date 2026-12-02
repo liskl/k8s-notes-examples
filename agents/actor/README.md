@@ -12,7 +12,7 @@ memory 3 | rootfs 3 | data 3 | boot 5f0c1e2a
 | Counter | Where it lives | A suspend keeps it at fidelity |
 |---|---|---|
 | `memory` | a variable in the process | `MEMORY` |
-| `rootfs` | a file under `/tmp` | `ROOTFS`, `MEMORY` |
+| `rootfs` | a file under `/state` (not `/tmp`, where gVisor mounts a tmpfs of its own) | `ROOTFS`, `MEMORY` |
 | `data` | a file under `/data`, where a template mounts a durable directory | all three |
 
 `boot` is eight hex digits drawn when the process starts. Actors made from one golden snapshot
