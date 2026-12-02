@@ -1,0 +1,34 @@
+# The asker again, with a stand-in where a key would go: MODEL_KEY makes lab-actor send
+# "Authorization: Bearer stand-in". An egress policy can replace that header with a real key
+# (egress-key.yaml), and the gateway replaces a header only where one was sent.
+metadata:
+  atespace: agents
+  name: keyed
+workerSelector:
+  matchLabels:
+    workload: gvisor
+containers:
+  - name: keyed
+    image: ghcr.io/liskl/k8s-notes-examples/lab-actor@sha256:52ae813a47ad4177e6502933d0417698cb1c581a86f8931df162d4e3194cb3ba
+    command: [/lab-actor]
+    env:
+      - name: MODEL_URL
+        value: http://lab-model.models.svc.cluster.local:8080/v1
+      - name: MODEL
+        value: lab-model
+      - name: MODEL_KEY
+        value: stand-in
+    wakeupProbe:
+      httpGet:
+        path: /readyz
+        port: 80
+    volumeMounts:
+      - name: data
+        mountPath: /data
+resources:
+  limits:
+    cpuMillicores: 500
+    memoryBytes: 268435456
+volumes:
+  - name: data
+    durableDir: {}

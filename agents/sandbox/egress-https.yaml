@@ -1,0 +1,7 @@
+# One public site over HTTPS, opened by the gateway: it ends the actor's TLS with a certificate signed by its own
+# CA, checks the request against this rule, and opens its own TLS to the site. The actor must trust that CA.
+rules:
+  - https:
+      hostnames: ["example.com"]
+      ports:
+        numbers: [443]

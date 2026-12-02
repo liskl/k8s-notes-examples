@@ -1,0 +1,49 @@
+# Chapter 13's agents. notes and notes-other share the Harness kagent-memory; notes-real is the real-model
+# variant on kagent-memory-real. The scripted chat model is lab-script; notes-real uses lab-chat.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: notes
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-memory
+  template:
+    inline:
+      modelConfig:
+        name: lab-script
+      description: A helper with long-term memory.
+      systemPrompt: |
+        You are a short, plain helper for a Kubernetes lab. Answer in at most two sentences.
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: notes-other
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-memory
+  template:
+    inline:
+      modelConfig:
+        name: lab-script
+      description: A second agent on the same memory Harness, to show memory is kept per agent.
+      systemPrompt: |
+        You are a short, plain helper for a Kubernetes lab. Answer in at most two sentences.
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: notes-real
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-memory-real
+  template:
+    inline:
+      modelConfig:
+        name: lab-chat
+      description: A helper with long-term memory, on the real model and the real embeddings.
+      systemPrompt: |
+        You are a short, plain helper for a Kubernetes lab. Answer in at most two sentences.

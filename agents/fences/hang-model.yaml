@@ -1,0 +1,60 @@
+# Chapter 11: a model server that accepts a connection and never answers. It is not a model: a ModelConfig points at it so
+# a turn can hang, and the reader can see what a hung turn looks like and cancel it. busybox nc listens on 8080 and
+# keeps the connection open (each one runs sleep, which never answers).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hang
+  namespace: models
+  labels:
+    app: hang
+spec:
+  containers:
+    - name: hang
+      image: busybox:1.37
+      command: ["nc", "-lk", "-p", "8080", "-e", "sleep", "100000"]
+      ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hang
+  namespace: models
+spec:
+  selector:
+    app: hang
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: lab-hang
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: lab-model
+  stream: false
+  apiKeySecret: lab-model-key
+  apiKeySecretKey: OPENAI_API_KEY
+  openAI:
+    baseUrl: http://hang.models.svc.cluster.local:8080/v1
+    maxTokens: 256
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: hanger
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-default
+  template:
+    inline:
+      modelConfig:
+        name: lab-hang
+      description: Asks a model server that never answers. Used to see a hung turn.
+      systemPrompt: |
+        You answer in one short sentence.

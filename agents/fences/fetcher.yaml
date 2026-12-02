@@ -1,0 +1,17 @@
+# Chapter 11: an Agent with no tools of its own that runs bash. It names no EgressPolicy, so its bash calls reach only
+# the origins its model and tools need.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: fetcher
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-default
+  template:
+    inline:
+      modelConfig:
+        name: lab-script
+      description: Fetches a page of the lab with bash and reports what came back.
+      systemPrompt: |
+        You fetch pages for a Kubernetes lab with your bash tool, then report what came back.

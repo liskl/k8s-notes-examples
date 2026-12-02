@@ -1,0 +1,19 @@
+# Chapter 9, step 9: an Agent made after the switch, with the reader's three tools. The reader was built before the
+# switch, and keeps the shell until its template is built again; a new Agent shows what the switch does. Deleted at the
+# end of the chapter.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: quiet
+  namespace: kagent
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    inline:
+      modelConfig: {name: lab-script}
+      description: Reads the cluster with three tools, made after the built-in shell is switched off.
+      systemPrompt: You read the cluster with your tools and answer in two sentences.
+      tools:
+      - mcp:
+          server: {kind: RemoteMCPServer, name: kagent-tool-server}
+          tools: [k8s_get_resources, k8s_describe_resource, k8s_get_events]

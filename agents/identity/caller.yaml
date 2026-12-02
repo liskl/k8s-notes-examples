@@ -1,0 +1,43 @@
+# A caller in namespace callers: a ServiceAccount, and a Pod whose projected volume holds a pod certificate
+# (signer podidentity.podcert.ate.dev/identity) and the trust bundle of the router's service name.
+# The router admits the Pod only if its SPIFFE id is on the router's allow list (spiffe://cluster.local/ns/callers/sa/caller).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: callers
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: caller
+  namespace: callers
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: caller
+  namespace: callers
+spec:
+  serviceAccountName: caller
+  containers:
+  - name: curl
+    image: curlimages/curl:8.17.0
+    command: ["sleep", "infinity"]
+    volumeMounts:
+    - name: router-client
+      mountPath: /run/router-client
+      readOnly: true
+  volumes:
+  - name: router-client
+    projected:
+      sources:
+      - podCertificate:
+          signerName: podidentity.podcert.ate.dev/identity
+          keyType: ECDSAP256
+          credentialBundlePath: credential-bundle.pem
+      - clusterTrustBundle:
+          signerName: servicedns.podcert.ate.dev/identity
+          labelSelector:
+            matchLabels:
+              podcert.ate.dev/canarying: live
+          path: router-ca.pem

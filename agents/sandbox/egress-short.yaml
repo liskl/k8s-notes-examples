@@ -1,0 +1,6 @@
+# The same rule written with a short name. The program must use this exact name, and it resolves nothing.
+rules:
+  - http:
+      hostnames: ["lab-model.models"]
+      ports:
+        numbers: [8080]

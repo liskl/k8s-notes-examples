@@ -1,0 +1,22 @@
+# Chapter 10: an answer that must be JSON of a given shape. The runtime checks the final text; a failed check fails the task.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: shaper
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-default
+  template:
+    inline:
+      modelConfig:
+        name: lab-script
+      description: Counts running pods and answers in JSON.
+      systemPrompt: |
+        You count pods for a Kubernetes lab. Reply with only the JSON the schema asks for.
+      outputSchema:
+        type: object
+        properties:
+          namespace: {type: string}
+          running: {type: integer}
+        required: [namespace, running]

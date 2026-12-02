@@ -1,0 +1,28 @@
+# A name inside the lab for the model server on your workstation. A sandbox may only call names, never
+# addresses, so the address goes here once: put it in place of OLLAMA_ADDRESS before you apply this
+# (the book's command does it with sed). It must be an address the lab's nodes can reach.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama
+  namespace: models
+spec:
+  ports:
+    - name: http
+      port: 11434
+      targetPort: 11434
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: ollama-1
+  namespace: models
+  labels:
+    kubernetes.io/service-name: ollama
+addressType: IPv4
+ports:
+  - name: http
+    port: 11434
+    protocol: TCP
+endpoints:
+  - addresses: ["OLLAMA_ADDRESS"]

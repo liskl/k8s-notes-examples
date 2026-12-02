@@ -1,0 +1,6 @@
+# Egress policy for the real model: Ollama on the workstation, through its Service in namespace models.
+rules:
+  - http:
+      hostnames: ["ollama.models.svc.cluster.local"]
+      ports:
+        numbers: [11434]

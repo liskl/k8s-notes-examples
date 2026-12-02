@@ -1,0 +1,12 @@
+# Egress policy with a credential: the egress gateway puts the key from Secret models/lab-model-key into the
+# Authorization header of calls to lab-model. The sandbox never holds the key.
+rules:
+  - http:
+      hostnames: ["lab-model.models.svc.cluster.local"]
+      ports:
+        numbers: [8080]
+      effects:
+        replaceHeaders:
+          - header: authorization
+            prefix: "Bearer "
+            credentialUri: ate-secret://k8s.io/default/models/lab-model-key/OPENAI_API_KEY

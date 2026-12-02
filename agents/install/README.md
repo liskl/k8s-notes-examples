@@ -13,7 +13,7 @@ chart + version + values.yaml ──helm template──> <base>/rendered.yaml �
 |---|---|---|---|
 | `cnpg/` | `cloudnative-pg` 0.29.2 (operator 1.30.2) | `cnpg-system` | apply with `--server-side`: its CRDs are too big for a client-side apply |
 | `substrate-crds/` | `substrate-crds` 1.0.1 | cluster-wide | also makes the namespace `ate-system`; `--server-side` |
-| `substrate-podcert/` | `substrate-podcert` 1.0.1 | `podcertificate-controller-system` | its pods wait for the three CA pools |
+| `substrate-podcert/` | `substrate-podcert` 1.0.1 | `podcertificate-controller-system` | you make the namespace first, for the three CA pools its pods wait for |
 | `substrate-atelet/` | `substrate-atelet` 1.0.1 | `ate-system` | one pod a worker node |
 | `substrate/` | `substrate` 1.0.1 | `ate-system` | the runtime alone, for the first chapters |
 | `substrate-atelet-kagent/`, `substrate-kagent/` | the same two charts | `ate-system` | the same, with the values kagent needs; applied over the two above |

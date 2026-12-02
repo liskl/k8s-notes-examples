@@ -1,0 +1,28 @@
+# Chapter 9: a RemoteMCPServer with a short Service name, and an Agent that uses it. The controller resolves the
+# short name (discovery succeeds); the agent's sandbox does not (the tool is left out of the turn).
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: lab-tools-short
+  namespace: kagent
+spec:
+  description: The same server, by a short Service name.
+  protocol: STREAMABLE_HTTP
+  url: http://lab-tools.lab-tools:3000/mcp
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: short-tool
+  namespace: kagent
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    inline:
+      modelConfig: {name: lab-script}
+      description: Adds two numbers with a tool on a short name.
+      systemPrompt: You add numbers with your tools and answer in one sentence.
+      tools:
+      - mcp:
+          server: {kind: RemoteMCPServer, name: lab-tools-short}
+          tools: [add]

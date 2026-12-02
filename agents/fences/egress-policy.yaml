@@ -1,0 +1,10 @@
+# Chapter 11: an EgressPolicy names the origins an Agent's own calls may reach, beyond the ones the Agent needs anyway
+# (its model, its tools). Without it the sandbox cannot reach the lab's UI service; with it the same request is allowed.
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: lab-ui
+  namespace: kagent
+spec:
+  destinations:
+    - origin: http://kagent-ui.kagent.svc.cluster.local:8080

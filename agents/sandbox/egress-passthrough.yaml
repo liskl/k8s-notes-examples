@@ -1,0 +1,7 @@
+# The same site, passed through: the gateway reads the name the actor asks for and forwards the TLS as it is.
+# The actor sees the site's own certificate; the gateway sees no request, so it can add no header.
+rules:
+  - tlsPassthrough:
+      hostnames: ["example.com"]
+      ports:
+        numbers: [443]

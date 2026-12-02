@@ -1,0 +1,63 @@
+# Chapter 11: a copy of the scripted model's ModelConfig twice, once without streaming and once with it, and an Agent on
+# each. One turn on each writes a different number of rows and updates (the page counts them).
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: lab-nostream
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: lab-model
+  stream: false
+  apiKeySecret: lab-model-key
+  apiKeySecretKey: OPENAI_API_KEY
+  openAI:
+    baseUrl: http://lab-model.models.svc.cluster.local:8080/v1
+    maxTokens: 256
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: lab-stream
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: lab-model
+  stream: true
+  apiKeySecret: lab-model-key
+  apiKeySecretKey: OPENAI_API_KEY
+  openAI:
+    baseUrl: http://lab-model.models.svc.cluster.local:8080/v1
+    maxTokens: 256
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: rows-plain
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-default
+  template:
+    inline:
+      modelConfig:
+        name: lab-nostream
+      description: Answers one short question. Used to count what a turn writes.
+      systemPrompt: |
+        You answer in one short sentence.
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: rows-stream
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-default
+  template:
+    inline:
+      modelConfig:
+        name: lab-stream
+      description: Answers one short question. Used to count what a turn writes.
+      systemPrompt: |
+        You answer in one short sentence.

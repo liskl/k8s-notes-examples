@@ -1,0 +1,6 @@
+# Egress policy for the scripted model: one http rule, the full Service name, port 8080.
+rules:
+  - http:
+      hostnames: ["lab-model.models.svc.cluster.local"]
+      ports:
+        numbers: [8080]

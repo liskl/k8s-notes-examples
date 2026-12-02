@@ -1,0 +1,28 @@
+# The embedding models chapter 13's memory uses. The book's scripted embeddings are lab-model's /v1/embeddings
+# through kagent's OpenAI provider; the real ones are nomic-embed-text on Ollama.
+#   embed-script  lab-model, 768 wide: texts that share words point the same way
+#   embed-real    nomic-embed-text on the workstation's Ollama
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: embed-script
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: lab-model
+  stream: false
+  apiKeySecret: lab-model-key
+  apiKeySecretKey: OPENAI_API_KEY
+  openAI:
+    baseUrl: http://lab-model.models.svc.cluster.local:8080/v1
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: embed-real
+  namespace: kagent
+spec:
+  provider: Ollama
+  model: nomic-embed-text
+  ollama:
+    host: http://ollama.models.svc.cluster.local:11434
