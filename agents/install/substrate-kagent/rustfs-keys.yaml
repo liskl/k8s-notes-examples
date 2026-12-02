@@ -1,0 +1,73 @@
+# The chart writes the object store's keys into three pod specs as plain values. These patches read
+# them from the Secret rustfs-credentials, which you make yourself, so no key is ever in a file here.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rustfs
+  namespace: ate-system
+spec:
+  template:
+    spec:
+      containers:
+        - name: rustfs
+          env:
+            - name: RUSTFS_ACCESS_KEY
+              value: null
+              valueFrom:
+                secretKeyRef:
+                  name: rustfs-credentials
+                  key: AWS_ACCESS_KEY_ID
+            - name: RUSTFS_SECRET_KEY
+              value: null
+              valueFrom:
+                secretKeyRef:
+                  name: rustfs-credentials
+                  key: AWS_SECRET_ACCESS_KEY
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ate-api-server
+  namespace: ate-system
+spec:
+  template:
+    spec:
+      initContainers:   # the object store plugin is a sidecar, so it is listed here
+        - name: objectstore-plugin
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              value: null
+              valueFrom:
+                secretKeyRef:
+                  name: rustfs-credentials
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              value: null
+              valueFrom:
+                secretKeyRef:
+                  name: rustfs-credentials
+                  key: AWS_SECRET_ACCESS_KEY
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rustfs-bucket-init
+  namespace: ate-system
+spec:
+  template:
+    spec:
+      containers:
+        - name: create-bucket
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              value: null
+              valueFrom:
+                secretKeyRef:
+                  name: rustfs-credentials
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              value: null
+              valueFrom:
+                secretKeyRef:
+                  name: rustfs-credentials
+                  key: AWS_SECRET_ACCESS_KEY

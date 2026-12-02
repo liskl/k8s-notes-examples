@@ -1,0 +1,5 @@
+atelet:
+  enabled: false
+atenetRouter:
+  ingressAllowedSPIFFEIDs:
+    - spiffe://cluster.local/ns/ate-system/sa/atenet-client
