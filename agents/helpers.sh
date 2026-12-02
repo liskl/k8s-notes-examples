@@ -32,7 +32,12 @@ new_session() {
 # end_session ID: delete a session. The delete is refused until the turn has settled, so ask again
 # until the session is not found
 end_session() {
-  until kagent agent session delete "$1" 2>&1 | grep -q NotFound; do sleep 2; done
+  local out
+  while :; do
+    out=$(kagent agent session delete "$1" 2>&1)
+    case $out in *NotFound*) break ;; esac
+    sleep 2
+  done
 }
 # agent_rev NAME desired|latest: the desired or the latest successful revision of an Agent in kagent
 agent_rev() {
