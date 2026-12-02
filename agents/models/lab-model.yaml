@@ -1,0 +1,58 @@
+# lab-model: the book's scripted stand-in for a model server (../model/README.md). It answers from the
+# ConfigMap lab-model-script, made from script.json, so the same question gets the same answer on every run.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-model
+  namespace: models
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-model
+  template:
+    metadata:
+      labels:
+        app: lab-model
+    spec:
+      containers:
+        - name: lab-model
+          image: ghcr.io/liskl/k8s-notes-examples/lab-model@sha256:c8c9b4531f1c7469d5281033ab8d69b537dad04b8874600585d0818bb60f7467
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: script
+              mountPath: /etc/lab-model
+              readOnly: true
+      volumes:
+        - name: script
+          configMap:
+            name: lab-model-script
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-model
+  namespace: models
+spec:
+  selector:
+    app: lab-model
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

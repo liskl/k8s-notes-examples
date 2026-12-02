@@ -1,0 +1,7 @@
+jwtProviders:
+- name: kubernetes
+  issuer: https://kubernetes.default.svc.cluster.local
+  audiences:
+  - api.ate-system.svc
+  certificateAuthorityFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+  discoveryTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token

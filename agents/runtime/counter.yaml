@@ -1,0 +1,24 @@
+metadata:
+  atespace: agents
+  name: counter
+workerSelector:
+  matchLabels:
+    workload: gvisor
+containers:
+  - name: counter
+    image: ghcr.io/liskl/k8s-notes-examples/lab-actor@sha256:5a0b08f6315f2f0e2c75a029106314eaa20be66f1ec8a1cddc4bd720f7a8e96f
+    command: [/lab-actor]
+    wakeupProbe:
+      httpGet:
+        path: /readyz
+        port: 80
+    volumeMounts:
+      - name: data
+        mountPath: /data
+resources:
+  limits:
+    cpuMillicores: 500
+    memoryBytes: 268435456
+volumes:
+  - name: data
+    durableDir: {}

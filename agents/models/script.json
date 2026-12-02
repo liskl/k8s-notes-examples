@@ -1,0 +1,113 @@
+{
+  "model": "lab-model",
+  "created": 1767225600,
+  "rules": [
+    {
+      "name": "count-1",
+      "match": "how many pods",
+      "step": 0,
+      "reply": {
+        "tool_calls": [
+          {
+            "name": "k8s_get_resources",
+            "arguments": {
+              "resource_type": "pods",
+              "namespace": "kagent"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "count-2",
+      "match": "how many pods",
+      "step": 1,
+      "reply": {
+        "text": "The listing has {{tool_result_lines}} lines: a header, then one line for each pod."
+      }
+    },
+    {
+      "name": "chain-1",
+      "match": "describe the controller",
+      "step": 0,
+      "reply": {
+        "tool_calls": [
+          {
+            "name": "k8s_get_resources",
+            "arguments": {
+              "resource_type": "deployments",
+              "namespace": "kagent"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "chain-2",
+      "match": "describe the controller",
+      "step": 1,
+      "reply": {
+        "tool_calls": [
+          {
+            "name": "k8s_describe_resource",
+            "arguments": {
+              "resource_type": "deployment",
+              "resource_name": "kagent-controller",
+              "namespace": "kagent"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "chain-3",
+      "match": "describe the controller",
+      "step": 2,
+      "reply": {
+        "text": "I listed the deployments in kagent, then described kagent-controller. Its description runs to {{tool_result_lines}} lines."
+      }
+    },
+    {
+      "name": "remember-1",
+      "match": "remember",
+      "step": 0,
+      "reply": {
+        "tool_calls": [
+          {
+            "name": "save_memory",
+            "arguments": {
+              "content": "The reader's favourite namespace is kagent."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "remember-2",
+      "match": "remember",
+      "step": 1,
+      "reply": {
+        "text": "Saved: your favourite namespace is kagent."
+      }
+    },
+    {
+      "name": "fail",
+      "match": "fail on purpose",
+      "step": 0,
+      "reply": {
+        "error": {
+          "status": 500,
+          "message": "lab-model: a scripted server error"
+        }
+      }
+    },
+    {
+      "name": "hello",
+      "match": "",
+      "step": 0,
+      "reply": {
+        "text": "Hello. I am lab-model, a script, not a model."
+      }
+    }
+  ]
+}

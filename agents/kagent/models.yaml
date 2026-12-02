@@ -1,0 +1,34 @@
+# The two chat models the book's agents use, both through kagent's OpenAI provider.
+#
+#   lab-chat    the real model on your workstation's Ollama, reached at its /v1 (the OpenAI-compatible API)
+#   lab-script  lab-model, the scripted stand-in inside the lab: the same answer on every run
+#
+# maxTokens stops a small model that runs away after a long tool result. stream: false keeps the
+# database quiet: a streamed turn rewrites its task row once a chunk.
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: lab-chat
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: gemma4:e4b
+  stream: false
+  openAI:
+    baseUrl: http://ollama.models.svc.cluster.local:11434/v1
+    maxTokens: 2048
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: lab-script
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: lab-model
+  stream: false
+  apiKeySecret: lab-model-key
+  apiKeySecretKey: OPENAI_API_KEY
+  openAI:
+    baseUrl: http://lab-model.models.svc.cluster.local:8080/v1
+    maxTokens: 2048
