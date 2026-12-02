@@ -34,7 +34,7 @@ new_session() {
 end_session() {
   local out
   while :; do
-    out=$(kagent agent session delete "$1" 2>&1)
+    out=$(kagent agent session delete "$1" 2>&1) || true
     case $out in *NotFound*) break ;; esac
     sleep 2
   done
