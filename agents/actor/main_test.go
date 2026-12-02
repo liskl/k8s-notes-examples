@@ -113,10 +113,10 @@ func TestGetSendsTheHostHeaderAndTrimsTheBody(t *testing.T) {
 }
 
 func TestAsk(t *testing.T) {
-	var path, sent string
+	var path, sent, auth string
 	model := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw, _ := io.ReadAll(r.Body)
-		path, sent = r.URL.Path, string(raw)
+		path, sent, auth = r.URL.Path, string(raw), r.Header.Get("Authorization")
 		if strings.Contains(sent, "break") {
 			w.WriteHeader(500)
 			io.WriteString(w, `{"error":{"message":"scripted failure"}}`)
@@ -136,6 +136,13 @@ func TestAsk(t *testing.T) {
 	}
 	if path != "/v1/chat/completions" || !strings.Contains(sent, `"content":"How many nodes?"`) || !strings.Contains(sent, `"model":"lab-model"`) {
 		t.Fatalf("the model got %s %s", path, sent)
+	}
+	if auth != "" {
+		t.Fatalf("with no MODEL_KEY the request carried Authorization %q", auth)
+	}
+	a.key = "stand-in"
+	if post(t, ts.URL+"/ask", "How many nodes?"); auth != "Bearer stand-in" {
+		t.Fatalf("with MODEL_KEY the request carried Authorization %q", auth)
 	}
 	if got := post(t, ts.URL+"/ask", "break"); !strings.HasPrefix(got, "error: the model answered 500") || !strings.Contains(got, "scripted failure") {
 		t.Fatalf("a model error answered %q", got)
