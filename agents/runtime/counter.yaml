@@ -6,7 +6,7 @@ workerSelector:
     workload: gvisor
 containers:
   - name: counter
-    image: ghcr.io/liskl/k8s-notes-examples/lab-actor@sha256:5a0b08f6315f2f0e2c75a029106314eaa20be66f1ec8a1cddc4bd720f7a8e96f
+    image: ghcr.io/liskl/k8s-notes-examples/lab-actor@sha256:52ae813a47ad4177e6502933d0417698cb1c581a86f8931df162d4e3194cb3ba
     command: [/lab-actor]
     wakeupProbe:
       httpGet:

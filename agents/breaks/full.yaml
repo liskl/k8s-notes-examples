@@ -1,0 +1,26 @@
+# Chapter 6: an actor that takes a whole worker. A worker offers 2000 millicores, so three of these fill the pool of
+# three workers, and a fourth has no room. Used to show the parked wake, the 503 and the router's log.
+metadata:
+  atespace: agents
+  name: full
+workerSelector:
+  matchLabels:
+    workload: gvisor
+containers:
+  - name: counter
+    image: ghcr.io/liskl/k8s-notes-examples/lab-actor@sha256:52ae813a47ad4177e6502933d0417698cb1c581a86f8931df162d4e3194cb3ba
+    command: [/lab-actor]
+    wakeupProbe:
+      httpGet:
+        path: /readyz
+        port: 80
+    volumeMounts:
+      - name: data
+        mountPath: /data
+resources:
+  limits:
+    cpuMillicores: 2000
+    memoryBytes: 268435456
+volumes:
+  - name: data
+    durableDir: {}

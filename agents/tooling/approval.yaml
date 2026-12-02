@@ -1,0 +1,18 @@
+# Chapter 9: a second binding to the same server. add needs a person's approval before it runs.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: approver
+  namespace: kagent
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    inline:
+      modelConfig: {name: lab-script}
+      description: Adds two numbers, after a person approves each call.
+      systemPrompt: You add numbers with your tools and answer in one sentence.
+      tools:
+      - mcp:
+          server: {kind: RemoteMCPServer, name: lab-tools}
+          tools: [add]
+          requireApproval: true

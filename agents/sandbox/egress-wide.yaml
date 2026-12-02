@@ -1,0 +1,6 @@
+# A wide rule: every host, port 80 only. Lab only: it lets the sandbox reach any public site on port 80.
+rules:
+  - http:
+      hostnames: ["*"]
+      ports:
+        numbers: [80]

@@ -1,0 +1,31 @@
+# An actor template from lab-actor, with the scripted model as its OpenAI-compatible server.
+# POST /ask sends its body to lab-model. Same image digest as runtime/counter.yaml.
+metadata:
+  atespace: agents
+  name: asker
+workerSelector:
+  matchLabels:
+    workload: gvisor
+containers:
+  - name: asker
+    image: ghcr.io/liskl/k8s-notes-examples/lab-actor@sha256:52ae813a47ad4177e6502933d0417698cb1c581a86f8931df162d4e3194cb3ba
+    command: [/lab-actor]
+    env:
+      - name: MODEL_URL
+        value: http://lab-model.models.svc.cluster.local:8080/v1
+      - name: MODEL
+        value: lab-model
+    wakeupProbe:
+      httpGet:
+        path: /readyz
+        port: 80
+    volumeMounts:
+      - name: data
+        mountPath: /data
+resources:
+  limits:
+    cpuMillicores: 500
+    memoryBytes: 268435456
+volumes:
+  - name: data
+    durableDir: {}

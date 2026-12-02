@@ -1,0 +1,18 @@
+# Chapter 9: an Agent that binds two of lab-tools' three tools by name.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: helper
+  namespace: kagent
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    inline:
+      modelConfig: {name: lab-script}
+      description: Adds numbers and lists the pods of one namespace.
+      systemPrompt: |
+        You are a short, plain helper for a Kubernetes lab. Use your tools. Answer in at most three sentences.
+      tools:
+      - mcp:
+          server: {kind: RemoteMCPServer, name: lab-tools}
+          tools: [add, list_pods]

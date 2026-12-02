@@ -1,0 +1,18 @@
+# Chapter 9: an Agent that binds a name the server does not have: k8s_get_resource, with no s (the server's is
+# k8s_get_resources). It is Ready, with no warning.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: typo
+  namespace: kagent
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    inline:
+      modelConfig: {name: lab-script}
+      description: Lists resources, with a misspelled tool name.
+      systemPrompt: You list pods with your tools and answer in one sentence.
+      tools:
+      - mcp:
+          server: {kind: RemoteMCPServer, name: kagent-tool-server}
+          tools: [k8s_get_resource]

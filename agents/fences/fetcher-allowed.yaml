@@ -1,0 +1,18 @@
+# Chapter 11: the same Agent with the EgressPolicy named. Its sandbox may now reach the lab's UI service.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: fetcher-allowed
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-default
+  egressPolicyRefs:
+    - name: lab-ui
+  template:
+    inline:
+      modelConfig:
+        name: lab-script
+      description: Fetches a page of the lab with bash and reports what came back.
+      systemPrompt: |
+        You fetch pages for a Kubernetes lab with your bash tool, then report what came back.

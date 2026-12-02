@@ -1,0 +1,34 @@
+# Chapter 9: the cost of binding the whole server. No tools list: every tool of kagent-tool-server is offered.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: whole-server
+  namespace: kagent
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    inline:
+      modelConfig: {name: lab-script}
+      description: Has every tool of the built-in tool server.
+      systemPrompt: You read the cluster with your tools and answer in two sentences.
+      tools:
+      - mcp:
+          server: {kind: RemoteMCPServer, name: kagent-tool-server}
+---
+# The same question with two names of the same server: the other Agent for the comparison.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: two-names
+  namespace: kagent
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    inline:
+      modelConfig: {name: lab-script}
+      description: Has two tools of the built-in tool server.
+      systemPrompt: You read the cluster with your tools and answer in two sentences.
+      tools:
+      - mcp:
+          server: {kind: RemoteMCPServer, name: kagent-tool-server}
+          tools: [k8s_get_resources, k8s_get_events]

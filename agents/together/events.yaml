@@ -1,0 +1,41 @@
+# Chapter 10: the helper that reads Events. One AgentTemplate with one tool, bound into a lead as a Shared subAgent.
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: events
+  namespace: kagent
+spec:
+  modelConfig:
+    name: lab-script
+  description: Reads recent Events in one namespace and summarises them in two lines.
+  systemPrompt: |
+    You read Kubernetes Events with your tool and summarise them in two short lines.
+  tools:
+    - mcp:
+        server:
+          kind: RemoteMCPServer
+          name: kagent-tool-server
+        tools: [k8s_get_events]
+---
+# The lead answers the questions and hands Event reading to the helper above.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: lead
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-default
+  template:
+    inline:
+      modelConfig:
+        name: lab-script
+      description: Answers questions about the lab and hands Event reading to a helper.
+      systemPrompt: |
+        You answer questions about a Kubernetes lab. For anything about Events, hand over to the events helper and pass on its answer.
+      tools:
+        - subAgent:
+            name: events
+            description: Reads and summarises the Events of one namespace.
+            templateRef:
+              name: events

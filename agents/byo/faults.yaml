@@ -1,0 +1,51 @@
+# Chapter 12's two faults, applied on their own by the chapter (never with the rest of this folder).
+#   tally-no-egress  the same agent, without the egress grant: Ready, and the turn fails to reach the model
+#   tally-port      the Harness serves A2A on a port kagent did not choose: Ready, and calls fail at the router
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: tally-no-egress
+  namespace: kagent
+spec:
+  harnessRef:
+    name: byo-tally
+  template:
+    ref:
+      name: tally-template
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: byo-tally-port
+  namespace: kagent
+spec:
+  byo: {}
+  workload:
+    image: ghcr.io/liskl/k8s-notes-examples/lab-agent@sha256:b44a3ed5fa36765bfef01cfdc51075d64ba2c8a055e8ff50325c9014756a399f
+    command: ["/lab-agent"]
+  env:
+    - name: MODEL_URL
+      value: http://lab-model.models.svc.cluster.local:8080/v1
+    - name: MODEL
+      value: lab-model
+    - name: LAB_AGENT_PORT
+      value: "9000"
+  substrate:
+    workerPoolRef:
+      name: kagent-default
+    snapshotPolicy:
+      location: "s3://ate-snapshots/kagent/"
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: tally-port
+  namespace: kagent
+spec:
+  harnessRef:
+    name: byo-tally-port
+  egressPolicyRefs:
+    - name: lab-model
+  template:
+    ref:
+      name: tally-template

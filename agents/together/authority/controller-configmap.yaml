@@ -1,0 +1,88 @@
+# Chapter 10: the controller trusts ServiceAccount tokens from this cluster. The one setting this overlay changes is
+# server.auth.serviceAccount.authority in controller.yaml; the rest is the base's ConfigMap, copied whole (the file is
+# one string in the ConfigMap, so kustomize cannot patch a single line of it). Applying the base again puts it back.
+# Source: kagent/templates/controller-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kagent-controller
+  namespace: kagent
+  labels:
+    helm.sh/chart: kagent-1.0.1
+    app.kubernetes.io/name: kagent
+    app.kubernetes.io/instance: kagent
+    app.kubernetes.io/version: "1.0.1"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: kagent
+    app.kubernetes.io/component: controller
+data:
+  controller.yaml: |
+    database:
+      owner:
+        role: kagent_owner
+        urlFile: /etc/kagent/secrets/database-owner-url
+      readWrite:
+        role: kagent_readwrite
+        urlFile: /etc/kagent/secrets/database-readwrite-url
+      schema: kagent
+      skipMigrations: false
+      vectorEnabled: true
+      vectorSchema: extensions
+    gateway:
+      publicUrl: http://kagent-controller.kagent.svc.cluster.local:8083
+    harnessImages:
+      claude: ghcr.io/kagent-dev/kagent/claude-harness@sha256:111d28bc8552469b028d91ecd2352c9d44811aba07be12b1e6868db7948f904e
+      codex: ghcr.io/kagent-dev/kagent/codex-harness@sha256:6885f229b4ee70c9babf37f89ef5d93438eab049875e5bc129799fef6e4cfd19
+      kagent: ghcr.io/kagent-dev/kagent/golang-adk@sha256:d3b1151d39c529a6f921a58a995ff699963012001d2e5075f69bf613abebc24d
+      release: 1.0.1
+    kubernetes:
+      namespace: kagent
+      watchNamespaces: []
+    logging:
+      level: info
+    metrics:
+      bindAddress: "0"
+      secure: true
+    push:
+      allowHttp: false
+      allowPrivateNetworks: false
+      issuer: http://kagent-controller.kagent.svc.cluster.local:8083
+      maxConcurrency: 10
+      recoveryInterval: 60s
+      sendTimeout: 5s
+    runtimeDefaults:
+      builtinTools:
+        bashVenvPath: ""
+        disableAskUser: false
+        disableBash: false
+        disableFileSearch: false
+      controlPlaneUrl: http://kagent-controller.kagent.svc.cluster.local:8083
+      cpu: "1"
+      gatewayUrl: http://kagent-controller.kagent.svc.cluster.local:8083
+      logging:
+        level: info
+      memory: 1Gi
+      telemetry: {}
+    sandboxes:
+      cpu: "1"
+      defaultTtl: 3600s
+      guestImage: ""
+      maxTtl: 86400s
+      memory: 1Gi
+    server:
+      auth:
+        mode: insecure
+        serviceAccount:
+          authority: kubernetes
+      bindAddress: :8083
+      grpcReflection: true
+    sessions:
+      idleTtl: 604800s
+      shareMaxTtl: 0s
+    substrate:
+      actorJwtIssuer: https://idp.ate-system.svc
+      apiEndpoint: dns:///api.ate-system.svc:443
+      caFile: /run/substrate-servicedns/trust-bundle.pem
+      clientCertFile: /run/substrate-podidentity/credential-bundle.pem
+      routerUrl: https://atenet-router.ate-system.svc:443
+    telemetry: {}

@@ -1,0 +1,20 @@
+# Chapter 3: a template whose golden build cannot start. The command names a file the image does not have, so the
+# golden actor crashes before its snapshot is taken, and the template's status says why.
+metadata:
+  atespace: agents
+  name: broken
+workerSelector:
+  matchLabels:
+    workload: gvisor
+containers:
+  - name: counter
+    image: ghcr.io/liskl/k8s-notes-examples/lab-actor@sha256:52ae813a47ad4177e6502933d0417698cb1c581a86f8931df162d4e3194cb3ba
+    command: [/no-such-program]
+    wakeupProbe:
+      httpGet:
+        path: /readyz
+        port: 80
+resources:
+  limits:
+    cpuMillicores: 500
+    memoryBytes: 268435456

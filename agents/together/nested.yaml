@@ -1,0 +1,41 @@
+# Chapter 10: a second level of subagents. The middle template is fine on its own; the Agent that uses it is refused.
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: middle
+  namespace: kagent
+spec:
+  modelConfig:
+    name: lab-script
+  description: Passes Event questions on to the events helper.
+  systemPrompt: |
+    You pass Event questions on to the events helper.
+  tools:
+    - subAgent:
+        name: events
+        description: Reads and summarises the Events of one namespace.
+        templateRef:
+          name: events
+---
+# Refused: its subAgent has a subAgent of its own. Compatible=False, Ready=False (Blocked).
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: deep
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-default
+  template:
+    inline:
+      modelConfig:
+        name: lab-script
+      description: A lead two levels above the events helper.
+      systemPrompt: |
+        You answer questions about a Kubernetes lab.
+      tools:
+        - subAgent:
+            name: middle
+            description: Passes Event questions on.
+            templateRef:
+              name: middle

@@ -1,0 +1,17 @@
+# Chapter 9: an Agent that binds lab-tools' slow tool, which waits for the seconds it is given before it answers.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: slowpoke
+  namespace: kagent
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    inline:
+      modelConfig: {name: lab-script}
+      description: Runs the slow tool and reports what it answered.
+      systemPrompt: You run the slow tool with your tools and answer in one sentence.
+      tools:
+      - mcp:
+          server: {kind: RemoteMCPServer, name: lab-tools}
+          tools: [slow]

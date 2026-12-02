@@ -1,0 +1,26 @@
+# Chapter 8's revision trap: an AgentTemplate and an Agent that uses it. The step edits the template's
+# system prompt in place, and the Agent makes a new revision. Delete both by name when done.
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: trap-template
+  namespace: kagent
+spec:
+  modelConfig: {name: lab-script}
+  description: Reads one thing from the cluster and answers in two sentences.
+  systemPrompt: |
+    You read the cluster with your tools. Answer in two short sentences.
+  tools:
+  - mcp:
+      server: {kind: RemoteMCPServer, name: kagent-tool-server}
+      tools: [k8s_get_resources]
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: trap
+  namespace: kagent
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    ref: {name: trap-template}

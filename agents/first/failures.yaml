@@ -1,0 +1,98 @@
+# Chapter 8's failures: each ModelConfig and Agent breaks one rule, and each has its own name. Delete the
+# whole file when done. The address 192.0.2.10 is from a range reserved for documentation: it is not a host.
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: {name: by-ip, namespace: kagent}
+spec:
+  provider: Ollama
+  model: gemma4:e4b
+  ollama: {host: "http://192.0.2.10:11434"}
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: {name: short-name, namespace: kagent}
+spec:
+  provider: OpenAI
+  model: lab-model
+  stream: false
+  apiKeySecret: lab-model-key
+  apiKeySecretKey: OPENAI_API_KEY
+  openAI: {baseUrl: "http://lab-model.models:8080/v1", maxTokens: 512}
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: {name: no-such-model, namespace: kagent}
+spec:
+  provider: Ollama
+  model: llama9:404b
+  ollama: {host: "http://ollama.models.svc.cluster.local:11434"}
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: {name: bad-option, namespace: kagent}
+spec:
+  provider: Ollama
+  model: gemma4:e4b
+  ollama:
+    host: "http://ollama.models.svc.cluster.local:11434"
+    options: {num_ctx: "8k"}
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: {name: by-ip, namespace: kagent}
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    inline:
+      modelConfig: {name: by-ip}
+      description: Failure test by-ip.
+      systemPrompt: You read the cluster with your tools and answer briefly.
+      tools:
+      - mcp:
+          server: {kind: RemoteMCPServer, name: kagent-tool-server}
+          tools: [k8s_get_resources]
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: {name: short-name, namespace: kagent}
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    inline:
+      modelConfig: {name: short-name}
+      description: Failure test short-name.
+      systemPrompt: You read the cluster with your tools and answer briefly.
+      tools:
+      - mcp:
+          server: {kind: RemoteMCPServer, name: kagent-tool-server}
+          tools: [k8s_get_resources]
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: {name: no-model, namespace: kagent}
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    inline:
+      modelConfig: {name: no-such-model}
+      description: Failure test no-model.
+      systemPrompt: You read the cluster with your tools and answer briefly.
+      tools:
+      - mcp:
+          server: {kind: RemoteMCPServer, name: kagent-tool-server}
+          tools: [k8s_get_resources]
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: {name: bad-option, namespace: kagent}
+spec:
+  harnessRef: {name: kagent-default}
+  template:
+    inline:
+      modelConfig: {name: bad-option}
+      description: Failure test bad-option.
+      systemPrompt: You read the cluster with your tools and answer briefly.
+      tools:
+      - mcp:
+          server: {kind: RemoteMCPServer, name: kagent-tool-server}
+          tools: [k8s_get_resources]

@@ -1,0 +1,5 @@
+# The substrate base with one change: the router admits the caller's SPIFFE id (chapter 5, step 3).
+resources:
+  - ../../install/substrate
+patches:
+  - path: router-config.yaml

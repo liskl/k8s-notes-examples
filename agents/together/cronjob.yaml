@@ -1,0 +1,51 @@
+# Chapter 10: an agent on a schedule, called from outside kagent. The Pod holds a ServiceAccount token whose audience is
+# kagent-invocation; the controller checks it with a TokenReview (the overlay in authority/ turns that on).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jobs
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: nightly
+  namespace: jobs
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: morning-report
+  namespace: jobs
+spec:
+  schedule: "0 7 * * *"
+  concurrencyPolicy: Forbid
+  suspend: false
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          serviceAccountName: nightly
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          containers:
+            - name: ask
+              image: curlimages/curl:8.17.0
+              command: ["sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  body='{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{"message":{"messageId":"'$(cat /proc/sys/kernel/random/uuid)'","role":"ROLE_USER","parts":[{"text":"Say good morning in four words."}]}}}'
+                  curl -sS --fail-with-body --max-time 300 \
+                    -H "Authorization: Bearer $(cat /var/run/secrets/kagent/token)" \
+                    -H 'A2A-Version: 1.0' -H 'Content-Type: application/json' \
+                    -d "$body" http://kagent-controller.kagent.svc.cluster.local:8083/agents/kagent/reader > /tmp/reply.json
+                  grep -q '"TASK_STATE_COMPLETED"' /tmp/reply.json || { cat /tmp/reply.json; exit 1; }
+                  echo "completed"
+              volumeMounts:
+                - {name: token, mountPath: /var/run/secrets/kagent, readOnly: true}
+          volumes:
+            - name: token
+              projected:
+                sources:
+                  - serviceAccountToken: {audience: kagent-invocation, expirationSeconds: 600, path: token}

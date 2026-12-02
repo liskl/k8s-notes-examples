@@ -1,0 +1,14 @@
+# The Agent: the book's lab-agent on the byo-tally Harness, with the egress grant for the model.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: tally
+  namespace: kagent
+spec:
+  harnessRef:
+    name: byo-tally
+  egressPolicyRefs:
+    - name: lab-model
+  template:
+    ref:
+      name: tally-template
