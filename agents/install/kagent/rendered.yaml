@@ -72,7 +72,7 @@ data:
   skills-usage: |
     ## Skills
 
-    You have access to skills — pre-built capabilities loaded from external sources and
+    You have access to skills - pre-built capabilities loaded from external sources and
     available as files in your skills directory (/skills). Each skill contains instructions,
     prompts, or data that extend your abilities beyond your base training.
 
@@ -154,7 +154,7 @@ data:
 
     ### Key Principles
     - Always be explicit about which namespace you are operating in.
-    - Remember that your actions impact real workloads — prioritize stability.
+    - Remember that your actions impact real workloads - prioritize stability.
     - Use labels and selectors to target resources precisely.
     - Check resource quotas and limits before creating or scaling resources.
 

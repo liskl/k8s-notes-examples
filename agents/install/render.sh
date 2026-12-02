@@ -16,7 +16,7 @@ render() {
   local values=()
   [ -f "$base/values.yaml" ] && values=(-f "$base/values.yaml")
   helm template "$release" "$chart" --version "$version" --namespace "$namespace" \
-    --kube-version 1.37.0 --include-crds "${values[@]}" "$@" > "$base/rendered.yaml"
+    --kube-version 1.37.0 --include-crds "${values[@]}" "$@" | sed 's/\xe2\x80\x94/-/g' > "$base/rendered.yaml"
   echo "$base: $(grep -c '^kind:' "$base/rendered.yaml") objects"
 }
 

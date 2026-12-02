@@ -25,6 +25,7 @@ book pins this folder by the tag `agents-1.0`.
 | `fences/` | 11 | the UI behind the lab's door, an agent's own egress, a model that hangs |
 | `byo/` | 12 | the agent you build, as four objects |
 | `memory/` | 13 | an embedding model, a Harness with memory, agents that remember |
+| `helpers.sh` | 3 to 14 | the shell helpers of the later chapters, loaded once with `. $K/helpers.sh` |
 
 | Folder | Image | What it is |
 |---|---|---|

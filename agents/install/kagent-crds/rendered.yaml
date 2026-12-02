@@ -1726,7 +1726,7 @@ spec:
                       the new turn.
 
                       Recommended for tool-using agents that make many model calls per task
-                      with a stable system prompt and tool set — without it the full history
+                      with a stable system prompt and tool set - without it the full history
                       is billed as fresh input on every call. Cache writes are billed at a
                       premium over normal input, so a prefix has to be read at least once to
                       pay off, and each model has a minimum cacheable prefix (1024–4096
@@ -1908,7 +1908,7 @@ spec:
                       reduced rate on cache hits.
 
                       Recommended for tool-using agents that make many Converse calls per
-                      task with a stable system prompt and tool set — the per-call input
+                      task with a stable system prompt and tool set - the per-call input
                       token count can drop by 70-90% on hit. Has no effect on models that
                       don't support caching; the marker is ignored by Bedrock for those.
 
