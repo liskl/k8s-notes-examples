@@ -3,7 +3,7 @@
 // It counts each call in three places, so a page can show what a suspend keeps:
 //
 //	memory   a variable in the process      kept by fidelity MEMORY
-//	rootfs   a file under /tmp              kept by ROOTFS and MEMORY
+//	rootfs   a file under /state            kept by ROOTFS and MEMORY
 //	data     a file under the durable dir   kept by all three
 //
 // and it carries a few probes for the sandbox chapters: what a name resolves to, what a URL
@@ -40,6 +40,7 @@ type actor struct {
 	rootDir string // plain root filesystem
 	model   string
 	baseURL string
+	key     string // MODEL_KEY: sent as a bearer token; a stand-in the egress gateway may replace
 	client  *http.Client
 }
 
@@ -108,7 +109,9 @@ func (a *actor) get(w http.ResponseWriter, r *http.Request) {
 }
 
 // ask sends the request body as one user message to an OpenAI-compatible server (MODEL_URL, up
-// to and including /v1) and answers the model's text.
+// to and including /v1) and answers the model's text. With MODEL_KEY set, the request carries it as
+// "Authorization: Bearer MODEL_KEY": an egress policy can replace that header with a real key the
+// sandbox never holds, and a gateway replaces a header only where one was sent.
 func (a *actor) ask(w http.ResponseWriter, r *http.Request) {
 	prompt, _ := io.ReadAll(io.LimitReader(r.Body, 1<<16))
 	if a.baseURL == "" {
@@ -125,6 +128,9 @@ func (a *actor) ask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if a.key != "" {
+		req.Header.Set("Authorization", "Bearer "+a.key)
+	}
 	resp, err := a.client.Do(req)
 	if err != nil {
 		fmt.Fprintf(w, "error: %v\n", err)
@@ -168,15 +174,16 @@ func newActor(dataDir, rootDir string) *actor {
 	id := make([]byte, 4)
 	rand.Read(id)
 	return &actor{boot: hex.EncodeToString(id), dataDir: dataDir, rootDir: rootDir,
-		model: os.Getenv("MODEL"), baseURL: os.Getenv("MODEL_URL"),
+		model: os.Getenv("MODEL"), baseURL: os.Getenv("MODEL_URL"), key: os.Getenv("MODEL_KEY"),
 		client: &http.Client{Timeout: 60 * time.Second}}
 }
 
 func main() {
 	listen := flag.String("listen", ":80", "address to listen on")
 	data := flag.String("data", "/data", "the durable directory")
+	root := flag.String("root", "/state", "a plain directory on the root filesystem (not /tmp: gVisor mounts its own tmpfs there)")
 	flag.Parse()
-	a := newActor(*data, os.TempDir())
+	a := newActor(*data, *root)
 	log.Printf("lab-actor %s: boot %s, listening on %s", version, a.boot, *listen)
 	log.Fatal(http.ListenAndServe(*listen, a.routes()))
 }
