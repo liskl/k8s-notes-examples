@@ -2,9 +2,11 @@
 
 The examples of Field Guide 11: Agent Substrate and kagent on a kind lab.
 
-So far this folder holds the four programs the book builds, each in Go, each with its tests, its
-Dockerfile and a workflow that publishes it once. The book pins every image by digest, so a reader
-never has to build one. The manifests of each chapter join them before the tag `agents-1.0`.
+So far this folder holds `install/`, everything the book installs as kustomize bases (rendered
+charts, applied with `kubectl apply -k`, never `helm install`), and the four programs the book
+builds, each in Go, each with its tests, its Dockerfile and a workflow that publishes it once. The
+book pins every image by digest, so a reader never has to build one. The manifests of each chapter
+join them before the tag `agents-1.0`.
 
 | Folder | Image | What it is |
 |---|---|---|
