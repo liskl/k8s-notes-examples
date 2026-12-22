@@ -1,0 +1,8 @@
+# For chapter 9: Prometheus with the StatefulSet's default Pod policy.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../../prometheus/alerts]
+patches:
+  - target: {kind: StatefulSet, name: prometheus}
+    patch: |-
+      - {op: replace, path: /spec/podManagementPolicy, value: OrderedReady}

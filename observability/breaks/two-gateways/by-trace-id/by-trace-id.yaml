@@ -1,0 +1,10 @@
+exporters:
+  load_balancing: # the same trace ID always goes to the same gateway Pod
+    routing_key: traceID
+    protocol:
+      otlp: {tls: {insecure: true}}
+    resolver:
+      dns: {hostname: otel-gateway-pods.observability.svc, port: "4317", interval: 5s}
+service:
+  pipelines:
+    traces: {exporters: [load_balancing]}

@@ -1,0 +1,10 @@
+# gateway/first in full detail, for the shop only: a filter drops the records of every other Pod, or
+# the one order you look for drowns. For reading by hand only.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../gateway/first]
+configMapGenerator:
+  - name: otel-gateway
+    behavior: replace
+    files: [gateway.yaml]

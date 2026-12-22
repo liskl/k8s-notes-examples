@@ -1,0 +1,26 @@
+# Grafana with its first data source, Loki.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [statefulset.yaml, route.yaml]
+configMapGenerator:
+  - name: grafana-datasources
+    files: [datasources/loki.yaml]
+  - name: grafana-providers
+    files: [providers/provider.yaml]
+  - name: grafana-dashboards
+    files: [dashboards/logs.json]
+  - name: grafana-env
+    literals:
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_ANALYTICS_CHECK_FOR_UPDATES=false
+      - GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false
+      - GF_ANALYTICS_FEEDBACK_LINKS_ENABLED=false
+      - GF_NEWS_NEWS_FEED_ENABLED=false
+      - GF_SECURITY_DISABLE_GRAVATAR=true
+      - GF_SNAPSHOTS_EXTERNAL_ENABLED=false
+      - GF_PLUGINS_PUBLIC_KEY_RETRIEVAL_DISABLED=true
+      - GF_PLUGINS_PREINSTALL_SYNC=grafana-metricsdrilldown-app@3.4.0,grafana-lokiexplore-app@3.4.0,grafana-exploretraces-app@3.2.1,grafana-pyroscope-app@3.2.2
+      - GF_PLUGINS_PREINSTALL_AUTO_UPDATE=false
+      - GF_PLUGINS_DISABLE_PLUGINS=grafana-advisor-app,grafana-assistantonboarding-app
+      - GF_SERVER_ROOT_URL=http://grafana.localhost:8080/

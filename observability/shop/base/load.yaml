@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load
+spec:
+  selector:
+    matchLabels: {app: load}
+  template:
+    metadata:
+      labels: {app: load}
+    spec:
+      containers:
+        - name: load
+          image: ghcr.io/liskl/k8s-notes-examples/teashop:1.0.0
+          args: # through the lab's Gateway, as your browser does
+            - load
+            - -target=http://http.kgateway-system.svc
+            - -host=teashop.localhost
+            - -rate=5
+            - -gold=0.2
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 64Mi}

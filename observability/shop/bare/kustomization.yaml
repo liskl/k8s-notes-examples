@@ -1,0 +1,9 @@
+# The shop with every signal switched off: only the JSON log on stdout is left.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: teashop
+resources: [../base]
+configMapGenerator:
+  - name: teashop
+    behavior: merge
+    literals: [TELEMETRY=off]

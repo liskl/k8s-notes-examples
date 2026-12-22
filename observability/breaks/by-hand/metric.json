@@ -1,0 +1,15 @@
+{"resourceMetrics": [{
+  "resource": {"attributes": [
+    {"key": "service.name", "value": {"stringValue": "till"}},
+    {"key": "service.namespace", "value": {"stringValue": "by-hand"}}]},
+  "scopeMetrics": [{
+    "scope": {"name": "my own two hands"},
+    "metrics": [{
+      "name": "till.sales", "unit": "{sale}", "description": "Sales since the till was opened",
+      "sum": {
+        "isMonotonic": true, "aggregationTemporality": 2,
+        "dataPoints": [{
+          "startTimeUnixNano": "1797926400000000000",
+          "timeUnixNano": "1797930000000000000",
+          "asInt": "42",
+          "attributes": [{"key": "tea", "value": {"stringValue": "oolong"}}]}]}}]}]}]}

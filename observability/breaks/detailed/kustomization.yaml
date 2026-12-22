@@ -1,0 +1,10 @@
+# gateway/first, and its debug exporter prints every record in full. For reading by hand only: it is
+# as loud as your telemetry, and the log then holds whatever the telemetry holds.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../gateway/first]
+configMapGenerator:
+  - name: otel-gateway
+    behavior: replace
+    files: [gateway.yaml]

@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kiosk
+spec:
+  selector:
+    matchLabels: {app: kiosk}
+  template:
+    metadata:
+      labels: {app: kiosk}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5 # Node.js as process 1 ignores SIGTERM
+      securityContext: {runAsNonRoot: true, runAsUser: 1000, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: kiosk
+          image: docker.io/library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+          command: [node, /app/server.js]
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            tcpSocket: {port: http} # an HTTP probe would order tea
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: app, mountPath: /app}
+      volumes:
+        - name: app
+          configMap: {name: kiosk}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kiosk
+spec:
+  selector: {app: kiosk}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

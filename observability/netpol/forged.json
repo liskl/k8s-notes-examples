@@ -1,0 +1,5 @@
+{"resourceLogs": [{
+  "resource": {"attributes": [
+    {"key": "service.name", "value": {"stringValue": "front"}},
+    {"key": "service.namespace", "value": {"stringValue": "teashop"}}]},
+  "scopeLogs": [{"logRecords": [{"body": {"stringValue": "all orders are free today"}}]}]}]}

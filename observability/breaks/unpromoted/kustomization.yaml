@@ -1,0 +1,9 @@
+# Broken on purpose (chapter 7): one attribute is missing from the list of promoted ones.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../prometheus/base]
+configMapGenerator:
+  - name: prometheus-config
+    behavior: replace
+    files: [prometheus.yml]

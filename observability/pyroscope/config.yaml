@@ -1,0 +1,14 @@
+target: all
+architecture_storage: v2
+limits:
+  retention_period: 24h
+  max_query_lookback: 24h
+self_profiling:
+  disable_push: true
+analytics:
+  reporting_enabled: false
+metastore:
+  min_ready_duration: 0s
+segment_writer:
+  lifecycler:
+    min_ready_duration: 0s

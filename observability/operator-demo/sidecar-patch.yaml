@@ -1,0 +1,10 @@
+spec:
+  template:
+    metadata:
+      annotations:
+        sidecar.opentelemetry.io/inject: "beside"
+    spec:
+      containers:
+        - name: kiosk
+          env:
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://localhost:4318"}

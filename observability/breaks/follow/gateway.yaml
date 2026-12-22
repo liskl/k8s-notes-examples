@@ -1,0 +1,40 @@
+receivers:
+  otlp:
+    protocols:
+      grpc: {endpoint: "${env:MY_POD_IP}:4317"}
+      http: {endpoint: "${env:MY_POD_IP}:4318"}
+extensions:
+  health_check: {endpoint: "${env:MY_POD_IP}:13133"}
+  file_storage: {directory: /var/lib/otelcol, create_directory: true}
+processors:
+  memory_limiter: {check_interval: 1s, limit_percentage: 80, spike_limit_percentage: 25}
+  resource:
+    attributes:
+      - {key: k8s.cluster.name, value: lab, action: upsert}
+  filter/shop: # what it matches is dropped: keep the tea shop, and what you send by hand
+    error_mode: ignore
+    trace_conditions: ['not IsMatch(resource.attributes["service.namespace"], "^(teashop|by-hand)$")']
+    metric_conditions: ['not IsMatch(resource.attributes["service.namespace"], "^(teashop|by-hand)$")']
+    log_conditions: ['not IsMatch(resource.attributes["service.namespace"], "^(teashop|by-hand)$")']
+exporters:
+  debug: {verbosity: detailed}
+service:
+  extensions: [health_check, file_storage]
+  telemetry:
+    logs: {disable_stacktrace: true, disable_zap_resource: true, sampling: {enabled: false}}
+    metrics:
+      readers:
+        - pull: {exporter: {prometheus: {host: "${env:MY_POD_IP}", port: 8888}}}
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, filter/shop]
+      exporters: [debug]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, filter/shop]
+      exporters: [debug]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, filter/shop]
+      exporters: [debug]

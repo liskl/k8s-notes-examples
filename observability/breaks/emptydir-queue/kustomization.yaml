@@ -1,0 +1,15 @@
+# The gateway of chapter 5, with its file queue on an emptyDir instead of the claim.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../gateway/logs]
+patches:
+  - patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: otel-gateway}
+      spec:
+        template:
+          spec:
+            volumes:
+              - {name: state, emptyDir: {}, persistentVolumeClaim: null}

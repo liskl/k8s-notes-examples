@@ -1,0 +1,9 @@
+# Broken on purpose (chapter 9): rules.yml with one bracket too many.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../prometheus/alerts]
+configMapGenerator:
+  - name: prometheus-config
+    behavior: merge
+    files: [rules.yml]

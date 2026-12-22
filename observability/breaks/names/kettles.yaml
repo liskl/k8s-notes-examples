@@ -1,0 +1,27 @@
+# Four Pods that say the same words. Only what is written on them differs.
+apiVersion: v1
+kind: Pod
+metadata: {name: kettle-1}
+spec: {containers: [{name: boiler}]}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kettle-2
+  labels: {app.kubernetes.io/name: copper-kettle}
+spec: {containers: [{name: boiler}]}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kettle-3
+  labels: {app.kubernetes.io/name: copper-kettle, app.kubernetes.io/instance: upstairs}
+spec: {containers: [{name: boiler}]}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kettle-4
+  labels: {app.kubernetes.io/name: copper-kettle, app.kubernetes.io/instance: upstairs}
+  annotations: {resource.opentelemetry.io/service.name: tea-kettle}
+spec: {containers: [{name: boiler}]}

@@ -1,0 +1,33 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+otlp:
+  promote_resource_attributes:
+    - service.name
+    - service.namespace
+    - service.version
+    - k8s.namespace.name
+    - k8s.pod.name
+    - k8s.container.name
+    - k8s.node.name # without these, six nodes write one series
+    - k8s.deployment.name
+    - k8s.statefulset.name
+    - k8s.daemonset.name
+    - k8s.job.name
+    - k8s.cronjob.name
+storage:
+  tsdb:
+    out_of_order_time_window: 30m
+    retention:
+      time: 2d
+      size: 2GB
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+  - job_name: kube-state-metrics
+    static_configs:
+      - targets: ["kube-state-metrics.observability.svc:8080"]
+  - job_name: otel-gateway
+    static_configs:
+      - targets: ["otel-gateway.observability.svc:8888"]

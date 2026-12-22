@@ -1,0 +1,43 @@
+# The operator from its release manifest, without Helm and without cert-manager.
+# First make the webhook's certificate, once, on your machine:
+#   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 365 \
+#     -keyout tls.key -out tls.crt -subj /CN=otel-operator-webhook \
+#     -addext subjectAltName=DNS:opentelemetry-operator-webhook-service.opentelemetry-operator-system.svc
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # https://github.com/open-telemetry/opentelemetry-operator/releases/download/v0.165.0/opentelemetry-operator.yaml
+  - opentelemetry-operator.yaml
+secretGenerator:
+  - name: opentelemetry-operator-controller-manager-service-cert
+    namespace: opentelemetry-operator-system
+    type: kubernetes.io/tls
+    files: [tls.crt, tls.key]
+    options: {disableNameSuffixHash: true}
+patches:
+  - patch: |
+      $patch: delete
+      apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata: {name: opentelemetry-operator-serving-cert, namespace: opentelemetry-operator-system}
+  - patch: |
+      $patch: delete
+      apiVersion: cert-manager.io/v1
+      kind: Issuer
+      metadata: {name: opentelemetry-operator-selfsigned-issuer, namespace: opentelemetry-operator-system}
+replacements: # the certificate signs itself, so it is also the caBundle
+  - source: {kind: Secret, name: opentelemetry-operator-controller-manager-service-cert, fieldPath: 'data.[tls.crt]'}
+    targets:
+      - select: {kind: MutatingWebhookConfiguration}
+        fieldPaths: [webhooks.*.clientConfig.caBundle]
+        options: {create: true}
+      - select: {kind: ValidatingWebhookConfiguration}
+        fieldPaths: [webhooks.*.clientConfig.caBundle]
+        options: {create: true}
+      - select: {kind: CustomResourceDefinition, name: opentelemetrycollectors.opentelemetry.io}
+        fieldPaths: [spec.conversion.webhook.clientConfig.caBundle]
+        options: {create: true}
+images:
+  - name: ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator
+    newTag: 0.165.0
+    digest: sha256:9e842bba0132797da1b75d1baafd00ac14a1047155ce0d4fab02ab4ed8db59f6

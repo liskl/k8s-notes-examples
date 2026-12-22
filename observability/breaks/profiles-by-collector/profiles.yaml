@@ -1,0 +1,18 @@
+receivers:
+  pprof/cpu:
+    remote:
+      endpoint: http://loki.observability.svc:3100/debug/pprof/profile?seconds=10
+      collection_interval: 15s
+      timeout: 14s
+processors:
+  resource:
+    attributes:
+      - {key: service.name, value: loki-by-collector, action: upsert}
+exporters:
+  otlp_http/pyroscope: {endpoint: "http://pyroscope.observability.svc:4040"}
+service:
+  pipelines:
+    profiles: # the fourth signal, beside traces, metrics and logs
+      receivers: [pprof/cpu]
+      processors: [resource]
+      exporters: [otlp_http/pyroscope]

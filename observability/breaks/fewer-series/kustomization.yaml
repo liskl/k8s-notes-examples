@@ -1,0 +1,9 @@
+# Prometheus with one rule that drops series nobody will ever look at.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../prometheus/alerts]
+configMapGenerator:
+  - name: prometheus-config
+    behavior: merge
+    files: [prometheus.yml]

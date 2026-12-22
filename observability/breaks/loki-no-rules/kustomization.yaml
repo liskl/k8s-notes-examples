@@ -1,0 +1,9 @@
+# Loki without a rules_directory: it holds no rules, and it will not start.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../loki]
+configMapGenerator:
+  - name: loki
+    behavior: replace
+    files: [loki.yaml]

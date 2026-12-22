@@ -1,0 +1,25 @@
+- op: add
+  path: /spec/template/spec/automountServiceAccountToken
+  value: false
+- op: add
+  path: /spec/template/spec/securityContext
+  value:
+    runAsNonRoot: true
+    seccompProfile: {type: RuntimeDefault}
+- op: add
+  path: /spec/template/spec/containers/0/securityContext
+  value:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities: {drop: [ALL]}
+- op: add
+  path: /spec/template/spec/containers/0/envFrom
+  value:
+    - configMapRef: {name: teashop}
+- op: add
+  path: /spec/template/spec/containers/0/env
+  value:
+    - name: POD_NAME
+      valueFrom: {fieldRef: {fieldPath: metadata.name}}
+    - name: OTEL_RESOURCE_ATTRIBUTES
+      value: service.namespace=teashop,service.instance.id=$(POD_NAME)

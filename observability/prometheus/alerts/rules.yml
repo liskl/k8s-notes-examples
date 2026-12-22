@@ -1,0 +1,49 @@
+groups:
+  - name: teashop
+    interval: 15s
+    rules:
+      - record: job:http_server_request_duration_seconds:slow_ratio1m
+        expr: |
+          1 - (
+            sum by (job) (rate(http_server_request_duration_seconds_bucket{le="0.5"}[1m]))
+            /
+            sum by (job) (rate(http_server_request_duration_seconds_count[1m]))
+          )
+      - alert: OrdersSlow
+        expr: job:http_server_request_duration_seconds:slow_ratio1m{job="teashop/front"} > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of orders take over 500ms"
+      - alert: OrdersSlow
+        expr: job:http_server_request_duration_seconds:slow_ratio1m{job="teashop/front"} > 0.5
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of orders take over 500ms"
+  - name: silence
+    rules:
+      - alert: OrdersSilent
+        expr: absent_over_time(http_server_request_duration_seconds_count{job="teashop/front"}[5m])
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "no request metrics for 5 minutes"
+  - name: stopped
+    rules:
+      - alert: OrdersStopped
+        expr: sum by (job) (rate(http_server_request_duration_seconds_count{job="teashop/front"}[5m])) == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "front runs, but nobody orders"
+  - name: meta
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: none

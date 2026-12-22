@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: wrong-doors}
+spec:
+  selector: {matchLabels: {app: wrong-doors}}
+  template:
+    metadata: {labels: {app: wrong-doors}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: collector
+          image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s:0.167.0@sha256:53f16a8cca602d54c74f5f54da68911ee3a18c04a7ad3be7ef8ec5877c50fa51
+          args: [--config=/conf/collector.yaml]
+          ports: [{name: otlp-http, containerPort: 4318}]
+          readinessProbe: {httpGet: {path: /, port: 13133}}
+          resources: {requests: {cpu: 20m, memory: 64Mi}, limits: {memory: 256Mi}}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts: [{name: config, mountPath: /conf}]
+      volumes:
+        - {name: config, configMap: {name: wrong-doors}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: wrong-doors}
+spec:
+  selector: {app: wrong-doors}
+  ports: [{name: otlp-http, port: 4318, targetPort: otlp-http}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: tempo-localhost}
+spec:
+  selector: {matchLabels: {app: tempo-localhost}}
+  template:
+    metadata: {labels: {app: tempo-localhost}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: tempo
+          image: docker.io/grafana/tempo:3.1.2@sha256:9864b014568ad47fb5e8aab0a7b177c93fd4c0de73d80b2d7375a17cf0b0a731
+          args: ["-config.file=/conf/tempo.yaml"]
+          ports: [{name: http, containerPort: 3200}, {name: otlp-grpc, containerPort: 4317}]
+          readinessProbe: {httpGet: {path: /ready, port: http}}
+          resources: {requests: {cpu: 20m, memory: 64Mi}, limits: {memory: 256Mi}}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: config, mountPath: /conf}
+            - {name: data, mountPath: /var/tempo}
+      volumes:
+        - {name: config, configMap: {name: wrong-doors}}
+        - {name: data, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: tempo-localhost}
+spec:
+  selector: {app: tempo-localhost}
+  ports: [{name: otlp-grpc, port: 4317, targetPort: otlp-grpc, appProtocol: grpc}]

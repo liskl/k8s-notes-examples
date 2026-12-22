@@ -1,0 +1,12 @@
+usage_report: {reporting_enabled: false}
+server: {http_listen_port: 3200}
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc: {} # no endpoint: Tempo listens on 127.0.0.1, inside its own Pod
+storage:
+  trace:
+    backend: local
+    local: {path: /var/tempo/traces}
+    wal: {path: /var/tempo/wal}

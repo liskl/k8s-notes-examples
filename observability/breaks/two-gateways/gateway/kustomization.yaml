@@ -1,0 +1,20 @@
+# gateway/sampled, made ready for a second replica: a file queue has one owner, so each Pod keeps its
+# queue in a folder of its own (and loses it with the Pod), a Service without an address lists the Pods,
+# and each Pod signs the spans it lets through.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../../gateway/sampled, pods.yaml]
+configMapGenerator:
+  - name: otel-gateway
+    behavior: merge
+    files: [stamp.yaml]
+patches:
+  - target: {kind: Deployment, name: otel-gateway}
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/volumes/1
+        value: {name: state, emptyDir: {}}
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --config=/conf/stamp.yaml

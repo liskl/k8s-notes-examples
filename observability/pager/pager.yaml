@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pager
+spec:
+  selector:
+    matchLabels: {app: pager}
+  template:
+    metadata:
+      labels: {app: pager}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: pager
+          image: ghcr.io/liskl/k8s-notes-examples/teashop:1.0.0
+          args: [pager, -deadman=3m]
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 64Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pager
+spec:
+  selector: {app: pager}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

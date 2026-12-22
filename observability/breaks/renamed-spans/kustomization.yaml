@@ -1,0 +1,9 @@
+# The gateway of chapter 10, and a processor that renames one service in the spans only.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../gateway/first]
+configMapGenerator:
+  - name: otel-gateway
+    behavior: replace
+    files: [gateway.yaml]

@@ -1,0 +1,9 @@
+# Broken on purpose (chapter 8): the link from logs to metrics, without the Prometheus it leads to.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../grafana/logs]
+configMapGenerator:
+  - name: grafana-datasources
+    behavior: merge
+    files: [loki.yaml]

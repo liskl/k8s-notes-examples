@@ -1,0 +1,6 @@
+# For chapter 8: front sends exponential histograms, which Prometheus stores as native ones.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../../shop/base]
+patches:
+  - path: front.yaml

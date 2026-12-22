@@ -1,0 +1,13 @@
+{"resourceLogs": [{
+  "resource": {"attributes": [
+    {"key": "service.name", "value": {"stringValue": "till"}},
+    {"key": "service.namespace", "value": {"stringValue": "by-hand"}}]},
+  "scopeLogs": [{
+    "scope": {"name": "my own two hands"},
+    "logRecords": [
+      {"timeUnixNano": "1797930001000000000", "severityNumber": 9, "severityText": "INFO",
+       "body": {"stringValue": "one sencha sold"},
+       "attributes": [{"key": "tea", "value": {"stringValue": "sencha"}}]},
+      {"timeUnixNano": "1797930002000000000", "severityNumber": 13, "severityText": "WARN",
+       "body": {"stringValue": "no change left"},
+       "attributes": [{"key": "coins", "value": {"intValue": "0"}}]}]}]}]}

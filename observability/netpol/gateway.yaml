@@ -1,0 +1,12 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: otel-gateway
+spec:
+  podSelector: {matchLabels: {app: otel-gateway}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: otel-agent}}
+        - podSelector: {matchLabels: {app: otel-cluster}}
+      ports: [{port: 4317}, {port: 4318}]
