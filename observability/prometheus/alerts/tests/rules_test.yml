@@ -1,0 +1,99 @@
+rule_files:
+  - ../rules.yml
+
+evaluation_interval: 15s
+
+tests:
+  # An order every second. In each 10s export, 2 of 10 took over 500ms: a 20% slow ratio.
+  - name: one order in five is slow
+    interval: 10s
+    input_series:
+      - series: 'http_server_request_duration_seconds_bucket{job="teashop/front", le="0.5"}'
+        values: '0+8x40'
+      - series: 'http_server_request_duration_seconds_count{job="teashop/front"}'
+        values: '0+10x40'
+    promql_expr_test:
+      - expr: round(job:http_server_request_duration_seconds:slow_ratio1m, 0.001)
+        eval_time: 2m
+        exp_samples:
+          - labels: '{job="teashop/front"}'
+            value: 0.2
+    alert_rule_test:
+      - alertname: OrdersSlow
+        eval_time: 1m
+        exp_alerts: []
+      - alertname: OrdersSlow
+        eval_time: 2m
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: teashop/front
+            exp_annotations:
+              summary: "20% of orders take over 500ms"
+
+  - name: every order is slow
+    interval: 10s
+    input_series:
+      - series: 'http_server_request_duration_seconds_bucket{job="teashop/front", le="0.5"}'
+        values: '0+0x40'
+      - series: 'http_server_request_duration_seconds_count{job="teashop/front"}'
+        values: '0+10x40'
+    alert_rule_test:
+      - alertname: OrdersSlow
+        eval_time: 2m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: teashop/front}
+            exp_annotations: {summary: "100% of orders take over 500ms"}
+          - exp_labels: {severity: critical, job: teashop/front}
+            exp_annotations: {summary: "100% of orders take over 500ms"}
+
+  - name: no order is slow
+    interval: 10s
+    input_series:
+      - series: 'http_server_request_duration_seconds_bucket{job="teashop/front", le="0.5"}'
+        values: '0+10x40'
+      - series: 'http_server_request_duration_seconds_count{job="teashop/front"}'
+        values: '0+10x40'
+    alert_rule_test:
+      - alertname: OrdersSlow
+        eval_time: 5m
+        exp_alerts: []
+
+  - name: front stops sending after 80 seconds
+    interval: 10s
+    input_series:
+      - series: 'http_server_request_duration_seconds_count{job="teashop/front"}'
+        values: '0+10x8'
+    alert_rule_test:
+      - alertname: OrdersSilent
+        eval_time: 6m
+        exp_alerts: []
+      - alertname: OrdersSilent
+        eval_time: 8m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: teashop/front}
+            exp_annotations: {summary: "no request metrics for 5 minutes"}
+
+  - name: the watchdog always fires
+    interval: 15s
+    input_series: []
+    alert_rule_test:
+      - alertname: Watchdog
+        eval_time: 15s
+        exp_alerts:
+          - exp_labels: {severity: none}
+
+  - name: front runs, but the customers stay away
+    interval: 10s
+    input_series:
+      - series: 'http_server_request_duration_seconds_count{job="teashop/front"}'
+        values: '0+10x6 60x60'
+    alert_rule_test:
+      - alertname: OrdersStopped
+        eval_time: 5m
+        exp_alerts: []
+      - alertname: OrdersStopped
+        eval_time: 8m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: teashop/front}
+            exp_annotations: {summary: "front runs, but nobody orders"}

@@ -1,0 +1,9 @@
+# Pyroscope keeps three days instead of one. The same way works for each of the four stores.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../pyroscope]
+configMapGenerator:
+  - name: pyroscope-config
+    behavior: replace
+    files: [config.yaml]

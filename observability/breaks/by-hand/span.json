@@ -1,0 +1,13 @@
+{"resourceSpans": [{
+  "resource": {"attributes": [
+    {"key": "service.name", "value": {"stringValue": "till"}},
+    {"key": "service.namespace", "value": {"stringValue": "by-hand"}}]},
+  "scopeSpans": [{
+    "scope": {"name": "my own two hands"},
+    "spans": [{
+      "traceId": "0af7651916cd43dd8448eb211c80319c",
+      "spanId": "b7ad6b7169203331",
+      "name": "sell tea", "kind": 1,
+      "startTimeUnixNano": "1797930000000000000",
+      "endTimeUnixNano":   "1797930000250000000",
+      "attributes": [{"key": "tea", "value": {"stringValue": "oolong"}}]}]}]}]}

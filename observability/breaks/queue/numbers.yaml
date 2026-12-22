@@ -1,0 +1,26 @@
+# 3,000 numbered lines, 25 a second, two minutes long. A number that is missing later was lost on the way.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: numbers
+  namespace: teashop
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  securityContext: {runAsNonRoot: true, runAsUser: 100, seccompProfile: {type: RuntimeDefault}}
+  containers:
+    - name: numbers
+      image: ghcr.io/stefanprodan/podinfo:6.15.0 # on the nodes already, and it has a shell
+      command:
+        - sh
+        - -c
+        - |
+          n=1
+          while [ $n -le 3000 ]; do
+            echo "number $n"
+            [ $((n % 5)) != 0 ] || sleep 0.2
+            n=$((n + 1))
+          done
+          sleep 3600 # stay: a deleted Pod takes its log file along
+      resources: {requests: {cpu: 5m, memory: 16Mi}, limits: {memory: 32Mi}}
+      securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}

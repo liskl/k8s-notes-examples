@@ -1,0 +1,9 @@
+# Broken on purpose (chapter 7): Prometheus without its OTLP receiver.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../../prometheus/base]
+patches:
+  - target: {kind: StatefulSet, name: prometheus}
+    patch: |-
+      - {op: test, path: /spec/template/spec/containers/0/args/2, value: --web.enable-otlp-receiver}
+      - {op: remove, path: /spec/template/spec/containers/0/args/2}

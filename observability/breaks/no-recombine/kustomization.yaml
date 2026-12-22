@@ -1,0 +1,9 @@
+# The agent without the operator that puts a panic back together.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../agent]
+configMapGenerator:
+  - name: otel-agent
+    behavior: replace
+    files: [agent.yaml]

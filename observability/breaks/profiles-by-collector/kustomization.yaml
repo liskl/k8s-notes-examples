@@ -1,0 +1,8 @@
+# Alpha: a Collector that fetches Loki's own profiles and hands them to Pyroscope. An experiment, not a layer.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [collector.yaml]
+configMapGenerator:
+  - name: otel-profiles
+    files: [profiles.yaml]

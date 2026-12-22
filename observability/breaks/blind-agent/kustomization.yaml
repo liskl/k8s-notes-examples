@@ -1,0 +1,9 @@
+# The agent with a glob that fits no file: /var/log/pods has two more folders.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../agent]
+configMapGenerator:
+  - name: otel-agent
+    behavior: replace
+    files: [agent.yaml]

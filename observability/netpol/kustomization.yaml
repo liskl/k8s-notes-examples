@@ -1,0 +1,6 @@
+# Who may talk to Loki and to the gateway. Prometheus (chapter 7) and the lab's Gateway (chapter 10)
+# are not on the list: take these off again, or add them.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [loki.yaml, gateway.yaml]

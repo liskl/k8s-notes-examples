@@ -1,0 +1,15 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: front, namespace: teashop}
+spec:
+  template:
+    spec:
+      containers:
+        - name: front
+          env:
+            - name: POD_NAME # first: a variable can only use the ones above it
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: service.namespace=teashop # no service.instance.id
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT # past the agent, which would add the Pod's name
+              value: http://otel-gateway.observability.svc:4317

@@ -1,0 +1,10 @@
+# For chapter 8: 5,000 customers instead of 500, and 20 orders a second.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../../shop/base]
+patches:
+  - target: {kind: Deployment, name: load}
+    patch: |-
+      - {op: test, path: /spec/template/spec/containers/0/args/3, value: -rate=5}
+      - {op: replace, path: /spec/template/spec/containers/0/args/3, value: -rate=20}
+      - {op: add, path: /spec/template/spec/containers/0/args/-, value: -customers=5000}

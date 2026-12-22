@@ -1,0 +1,12 @@
+# Adds Prometheus, and a link from a log line to it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../logs]
+configMapGenerator:
+  - name: grafana-datasources
+    behavior: merge # a file with the same name replaces the older one
+    files: [prometheus.yaml, loki.yaml]
+  - name: grafana-dashboards
+    behavior: merge
+    files: [teashop.json]

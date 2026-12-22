@@ -1,0 +1,77 @@
+receivers:
+  otlp:
+    protocols:
+      grpc: {endpoint: "${env:MY_POD_IP}:4317"}
+      http: {endpoint: "${env:MY_POD_IP}:4318"}
+extensions:
+  health_check: {endpoint: "${env:MY_POD_IP}:13133"}
+  file_storage: {directory: /var/lib/otelcol, create_directory: true}
+processors:
+  memory_limiter: {check_interval: 1s, limit_percentage: 80, spike_limit_percentage: 25}
+  resource:
+    attributes:
+      - {key: k8s.cluster.name, value: lab, action: upsert}
+  transform/redact:
+    error_mode: ignore
+    log_statements:
+      - 'replace_pattern(log.body, "(\"(?:password|authorization|card)\": ?\")(?:[^\"\\\\]|\\\\.)*", "$${1}REDACTED") where IsString(log.body)'
+      - 'replace_pattern(log.body, "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}", "REDACTED@REDACTED") where IsString(log.body)'
+      - flatten(log.attributes) # the SDK sends the form as a nested map
+      - delete_matching_keys(log.attributes, "(?i)(^|[.])(password|authorization|card|email)$")
+  tail_sampling:
+    decision_wait: 5s
+    num_traces: 20000
+    policies:
+      - {name: errors, type: status_code, status_code: {status_codes: [ERROR]}}
+      - {name: slow, type: latency, latency: {threshold_ms: 500}}
+      - {name: some-of-the-rest, type: probabilistic, probabilistic: {sampling_percentage: 10}}
+connectors:
+  forward/sampling: {}
+  span_metrics: # counts every span, before the sampler
+    histogram:
+      unit: s
+      explicit: {buckets: [5ms, 10ms, 25ms, 50ms, 100ms, 250ms, 500ms, 1s, 2500ms, 5s]}
+    exemplars: {enabled: true}
+    metrics_flush_interval: 15s
+exporters:
+  otlp_http/loki:
+    endpoint: http://loki.observability.svc:3100/otlp
+    retry_on_failure: {max_elapsed_time: 0}
+    sending_queue:
+      storage: file_storage
+      batch: {sizer: bytes, min_size: 500000, max_size: 2000000, flush_timeout: 1s}
+  otlp_http/prometheus:
+    endpoint: http://prometheus.observability.svc:9090/api/v1/otlp
+    sending_queue:
+      storage: file_storage
+      batch: {sizer: bytes, min_size: 500000, max_size: 2000000, flush_timeout: 1s}
+  otlp_grpc/tempo:
+    endpoint: tempo.observability.svc:4317
+    tls: {insecure: true}
+    sending_queue:
+      storage: file_storage
+      batch: {sizer: bytes, min_size: 1000000, max_size: 3000000, flush_timeout: 1s}
+service:
+  extensions: [health_check, file_storage]
+  telemetry:
+    logs: {disable_stacktrace: true, disable_zap_resource: true} # shorter lines
+    metrics:
+      readers:
+        - pull: {exporter: {prometheus: {host: "${env:MY_POD_IP}", port: 8888}}}
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource]
+      exporters: [span_metrics, forward/sampling]
+    traces/sampled:
+      receivers: [forward/sampling]
+      processors: [tail_sampling]
+      exporters: [otlp_grpc/tempo]
+    metrics:
+      receivers: [otlp, span_metrics]
+      processors: [memory_limiter, resource]
+      exporters: [otlp_http/prometheus]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, transform/redact]
+      exporters: [otlp_http/loki]

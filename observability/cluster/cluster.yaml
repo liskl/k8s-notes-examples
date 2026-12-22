@@ -1,0 +1,25 @@
+receivers:
+  k8s_cluster: {auth_type: serviceAccount, collection_interval: 30s}
+  k8s_events: {auth_type: serviceAccount}
+extensions:
+  health_check: {endpoint: "${env:MY_POD_IP}:13133"}
+processors:
+  memory_limiter: {check_interval: 1s, limit_mib: 200, spike_limit_mib: 50}
+  resource/events:
+    attributes:
+      - {key: service.name, value: kubernetes-events, action: upsert}
+exporters:
+  otlp_grpc:
+    endpoint: otel-gateway.observability.svc:4317
+    tls: {insecure: true}
+service:
+  extensions: [health_check]
+  pipelines:
+    metrics:
+      receivers: [k8s_cluster]
+      processors: [memory_limiter]
+      exporters: [otlp_grpc]
+    logs:
+      receivers: [k8s_events]
+      processors: [memory_limiter, resource/events]
+      exporters: [otlp_grpc]

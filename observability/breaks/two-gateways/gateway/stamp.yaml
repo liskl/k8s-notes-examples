@@ -1,0 +1,5 @@
+processors:
+  resource:
+    attributes:
+      - {key: k8s.cluster.name, value: lab, action: upsert}
+      - {key: lab.gateway, value: "${env:MY_POD_IP}", action: upsert} # which gateway saw this span

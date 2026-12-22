@@ -1,0 +1,8 @@
+# One Collector that knows six wrong ways to Tempo, and one Tempo that listens to nobody but itself.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [doors.yaml]
+configMapGenerator:
+  - name: wrong-doors
+    files: [collector.yaml, tempo.yaml]

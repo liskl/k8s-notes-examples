@@ -1,0 +1,11 @@
+# The agent on the control plane nodes only. The Pods on the workers then have no agent on their own node.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../agent]
+patches:
+  - target: {kind: DaemonSet, name: otel-agent}
+    patch: |
+      - op: add
+        path: /spec/template/spec/nodeSelector
+        value: {node-role.kubernetes.io/control-plane: ""}

@@ -1,0 +1,40 @@
+# One Pod a node that removes one folder: the queue and the bookmarks the agents kept on the node.
+# It can see all of /var/lib, so read the one rm line before you apply it, and delete it afterwards.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: clean-nodes
+  namespace: default
+spec:
+  selector:
+    matchLabels: {app: clean-nodes}
+  template:
+    metadata:
+      labels: {app: clean-nodes}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 0
+      tolerations:
+        - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+      containers:
+        - name: clean
+          image: docker.io/library/busybox:1.37.0@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          command:
+            - sh
+            - -c
+            - |
+              du -sk /node/otelcol-agent
+              rm -rf /node/otelcol-agent
+              ls -d /node/otelcol-agent 2>&1
+              touch /tmp/done; exec sleep 3600
+          env:
+            - name: NODE
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+          readinessProbe:
+            exec: {command: [test, -f, /tmp/done]}
+            periodSeconds: 1
+          resources:
+            requests: {cpu: 5m, memory: 8Mi}
+            limits: {memory: 32Mi}
+          volumeMounts: [{name: varlib, mountPath: /node}]
+      volumes: [{name: varlib, hostPath: {path: /var/lib}}]

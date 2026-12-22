@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Service
+metadata: {name: otel-gateway-pods}
+spec:
+  clusterIP: None # the name answers with every Pod's own address
+  selector: {app: otel-gateway}
+  ports: [{name: otlp-grpc, port: 4317, targetPort: otlp-grpc, appProtocol: grpc}]

@@ -1,0 +1,4 @@
+receivers:
+  otlp:
+    protocols:
+      grpc: {keepalive: {server_parameters: {max_connection_age: 5s}}}

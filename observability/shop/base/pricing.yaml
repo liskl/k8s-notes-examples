@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pricing
+spec:
+  selector:
+    matchLabels: {app: pricing}
+  template:
+    metadata:
+      labels: {app: pricing}
+    spec:
+      containers:
+        - name: pricing
+          image: ghcr.io/liskl/k8s-notes-examples/teashop:1.0.0
+          args: [pricing]
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+          lifecycle:
+            preStop: {sleep: {seconds: 3}} # let the Service forget this Pod first
+          resources:
+            # No CPU limit: throttling would hide what the slow fault costs.
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pricing
+spec:
+  selector: {app: pricing}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

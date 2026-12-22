@@ -1,0 +1,3 @@
+processors:
+  # longer than the slowest request, plus the 5 s an SDK may hold its spans
+  tail_sampling: {decision_wait: 30s}

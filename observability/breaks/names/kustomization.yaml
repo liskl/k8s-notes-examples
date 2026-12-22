@@ -1,0 +1,8 @@
+# Where a log line gets its service name from, when no SDK names it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: teashop
+resources: [kettles.yaml]
+patches:
+  - path: boiler.yaml
+    target: {kind: Pod}

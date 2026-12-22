@@ -1,0 +1,22 @@
+# 5,000 lines of 1,000 characters in about a second, all in one stream.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: letters
+  namespace: teashop
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  securityContext: {runAsNonRoot: true, runAsUser: 100, seccompProfile: {type: RuntimeDefault}}
+  containers:
+    - name: letters
+      image: ghcr.io/stefanprodan/podinfo:6.15.0 # on the nodes already, and it has a shell
+      command:
+        - sh
+        - -c
+        - |
+          long=$(printf '%0990d' 0 | tr 0 x)
+          for n in $(seq 1 5000); do echo "$n $long"; done
+          sleep 3600
+      resources: {requests: {cpu: 5m, memory: 16Mi}, limits: {memory: 32Mi}}
+      securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}

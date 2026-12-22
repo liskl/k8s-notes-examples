@@ -1,0 +1,9 @@
+# Adds Tempo, and the links to a trace from a log line and from an exemplar.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../metrics]
+configMapGenerator:
+  - name: grafana-datasources
+    behavior: merge # a file with the same name replaces the older one
+    files: [tempo.yaml, loki.yaml, prometheus.yaml]

@@ -1,0 +1,15 @@
+{"resourceLogs": [{
+  "resource": {"attributes": [
+    {"key": "service.name", "value": {"stringValue": "till"}},
+    {"key": "service.namespace", "value": {"stringValue": "by-hand"}},
+    {"key": "k8s.cluster.name", "value": {"stringValue": "mars"}},
+    {"key": "k8s.pod.name", "value": {"stringValue": "not-me"}}]},
+  "scopeLogs": [{
+    "scope": {"name": "my own two hands"},
+    "logRecords": [{
+      "timeUnixNano": "1797930000000000000",
+      "severityNumber": 9, "severityText": "INFO",
+      "body": {"stringValue": "sold on mars"},
+      "attributes": [
+        {"key": "tea", "value": {"stringValue": "oolong"}},
+        {"key": "cents", "value": {"intValue": "620"}}]}]}]}]}

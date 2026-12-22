@@ -1,0 +1,27 @@
+# The tea shop. Every role is the same image with another first argument.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: teashop
+resources:
+  - namespace.yaml
+  - front.yaml
+  - pricing.yaml
+  - stock.yaml
+  - worker.yaml
+  - load.yaml
+  - route.yaml
+patches:
+  - path: every-role.yaml # what all Deployments share, written once
+    target: {kind: Deployment}
+configMapGenerator:
+  - name: teashop
+    literals:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-agent.observability.svc:4317
+      - PRICING_URL=http://pricing.teashop.svc:8080 # a name with its namespace never leaves the cluster
+      - STOCK_URL=http://stock.teashop.svc:8080
+      - WORKER_URL=http://worker.teashop.svc:8080
+      - OTEL_METRIC_EXPORT_INTERVAL=10000 # milliseconds; the default is a minute
+images: # one place for the version of every role, by digest
+  - name: ghcr.io/liskl/k8s-notes-examples/teashop
+    newTag: 1.0.0
+    digest: sha256:493eb155b84260a9e2c36f0d10c57fccc26fc21e4f36d87ffefd0f9895fa574d

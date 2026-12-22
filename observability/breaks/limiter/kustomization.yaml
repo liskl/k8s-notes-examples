@@ -1,0 +1,9 @@
+# gateway/first with a memory limit smaller than the Collector itself: it refuses everything.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../gateway/first]
+configMapGenerator:
+  - name: otel-gateway
+    behavior: replace
+    files: [gateway.yaml]

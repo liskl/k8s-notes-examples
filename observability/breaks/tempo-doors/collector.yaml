@@ -1,0 +1,34 @@
+receivers:
+  otlp: {protocols: {http: {endpoint: 0.0.0.0:4318}}}
+extensions:
+  health_check: {endpoint: 0.0.0.0:13133}
+exporters:
+  otlp_grpc/http-port: # gRPC, to the port that speaks HTTP
+    endpoint: tempo.observability.svc:4318
+    tls: {insecure: true}
+  otlp_http/grpc-port: # HTTP, to the port that speaks gRPC
+    endpoint: http://tempo.observability.svc:4317
+  otlp_grpc/tls-left-on: # the right port, but plain text was not asked for
+    endpoint: tempo.observability.svc:4317
+  otlp_http/query-port: # the port Grafana reads from
+    endpoint: http://tempo.observability.svc:3200
+  otlp_grpc/no-such-service:
+    endpoint: tempoo.observability.svc.cluster.local.:4317
+    tls: {insecure: true}
+  otlp_grpc/localhost-only: # a Tempo with no endpoint in its receiver, below
+    endpoint: tempo-localhost.observability.svc:4317
+    tls: {insecure: true}
+service:
+  extensions: [health_check]
+  telemetry:
+    logs: {disable_stacktrace: true, disable_zap_resource: true}
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters:
+        - otlp_grpc/http-port
+        - otlp_http/grpc-port
+        - otlp_grpc/tls-left-on
+        - otlp_http/query-port
+        - otlp_grpc/no-such-service
+        - otlp_grpc/localhost-only

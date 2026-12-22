@@ -1,0 +1,9 @@
+# Adds Pyroscope, and the link from a span to its profile.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../traces]
+configMapGenerator:
+  - name: grafana-datasources
+    behavior: merge # a file with the same name replaces the older one
+    files: [pyroscope.yaml, tempo.yaml]

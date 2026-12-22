@@ -1,0 +1,9 @@
+# Broken on purpose (chapter 9): the default Pod policy and the bad rule together.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../ordered]
+configMapGenerator:
+  - name: prometheus-config
+    behavior: merge
+    files: [rules.yml]

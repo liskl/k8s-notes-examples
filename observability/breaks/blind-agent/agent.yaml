@@ -1,0 +1,99 @@
+receivers:
+  otlp:
+    protocols:
+      grpc: {endpoint: "${env:MY_POD_IP}:4317"}
+      http: {endpoint: "${env:MY_POD_IP}:4318"}
+  file_log:
+    include: [/var/log/pods/*.log]
+    exclude: [/var/log/pods/observability_otel-*/*/*.log] # never read your own log
+    include_file_path: true
+    include_file_name: false
+    preserve_trailing_whitespaces: true
+    start_at: beginning
+    storage: file_storage
+    retry_on_failure: {enabled: true, max_elapsed_time: 0}
+    operators:
+      - type: container # node log format, and namespace, Pod and container from the path
+      - type: recombine # a Go panic is many lines and one record
+        id: panic
+        if: 'resource["k8s.namespace.name"] == "teashop" and attributes["log.iostream"] == "stderr"'
+        combine_field: body
+        combine_with: "\n"
+        is_first_entry: 'body matches "^(\\{|panic:|fatal error:)"'
+        source_identifier: attributes["log.file.path"]
+        force_flush_period: 2s
+      - type: json_parser
+        id: app_json
+        if: 'body matches "^\\{" and resource["k8s.namespace.name"] == "teashop"'
+        parse_to: attributes.json
+        severity: {parse_from: attributes.json.level}
+      - type: trace_parser
+        if: 'attributes.json != nil and attributes.json.trace_id != nil'
+        trace_id: {parse_from: attributes.json.trace_id}
+        span_id: {parse_from: attributes.json.span_id}
+      - type: remove
+        if: 'attributes.json != nil'
+        field: attributes.json
+  kubelet_stats:
+    auth_type: serviceAccount
+    endpoint: https://${env:KUBE_NODE_NAME}:10250
+    insecure_skip_verify: true # kind's kubelets sign their own certificates
+    collection_interval: 30s
+extensions:
+  file_storage: {directory: /var/lib/otelcol, create_directory: true}
+  health_check: {endpoint: "${env:MY_POD_IP}:13133"}
+processors:
+  memory_limiter: {check_interval: 1s, limit_percentage: 80, spike_limit_percentage: 25}
+  k8s_attributes:
+    auth_type: serviceAccount
+    filter: {node_from_env_var: KUBE_NODE_NAME}
+    extract:
+      otel_annotations: true
+      metadata:
+        - k8s.namespace.name
+        - k8s.pod.name
+        - k8s.pod.uid
+        - k8s.node.name
+        - k8s.deployment.name
+        - k8s.daemonset.name
+        - k8s.statefulset.name
+        - k8s.container.name
+        - service.namespace
+        - service.name
+        - service.version
+        - service.instance.id
+    pod_association:
+      - sources: [{from: resource_attribute, name: k8s.pod.uid}]
+      - sources: [{from: resource_attribute, name: k8s.pod.ip}]
+      - sources: [{from: connection}]
+  resource/node: # the kubelet's numbers for static Pods come without a node name
+    attributes:
+      - {key: k8s.node.name, value: "${env:KUBE_NODE_NAME}", action: insert}
+exporters:
+  otlp_grpc:
+    endpoint: otel-gateway.observability.svc:4317
+    tls: {insecure: true}
+    retry_on_failure: {max_elapsed_time: 0}
+    sending_queue:
+      storage: file_storage
+      batch: {sizer: bytes, min_size: 1000000, max_size: 3000000, flush_timeout: 200ms}
+service:
+  extensions: [file_storage, health_check]
+  telemetry:
+    logs: {disable_stacktrace: true, disable_zap_resource: true} # shorter lines
+    metrics:
+      readers:
+        - pull: {exporter: {prometheus: {host: "${env:MY_POD_IP}", port: 8888}}}
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, k8s_attributes]
+      exporters: [otlp_grpc]
+    metrics:
+      receivers: [otlp, kubelet_stats]
+      processors: [memory_limiter, k8s_attributes, resource/node]
+      exporters: [otlp_grpc]
+    logs:
+      receivers: [otlp, file_log]
+      processors: [memory_limiter, k8s_attributes]
+      exporters: [otlp_grpc]

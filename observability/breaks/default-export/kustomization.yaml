@@ -1,0 +1,9 @@
+# Broken on purpose (chapter 8): the SDK's own export interval, one minute.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: teashop
+resources: [../../shop/base]
+configMapGenerator:
+  - name: teashop
+    behavior: merge
+    literals: [OTEL_METRIC_EXPORT_INTERVAL=60000]

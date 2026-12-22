@@ -1,0 +1,29 @@
+apiVersion: 1
+prune: true
+datasources:
+  - name: Tempo
+    type: tempo
+    uid: tempo
+    access: proxy
+    url: http://tempo.observability.svc:3200
+    editable: false
+    jsonData:
+      serviceMap: {datasourceUid: prom}
+      nodeGraph: {enabled: true}
+      tracesToLogsV2: # span -> its log lines
+        datasourceUid: loki
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "5m"
+        customQuery: true # every service's lines of this trace, whichever span you start from
+        query: '{service_namespace="teashop"} | trace_id="$${__trace.traceId}"'
+      tracesToMetrics: # span -> the metrics Tempo made from spans like it
+        datasourceUid: prom
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "5m"
+        tags: [{key: service.name, value: service}]
+        queries:
+          - name: Request rate
+            query: 'sum(rate(traces_spanmetrics_calls_total{$$__tags}[5m]))'
+          - name: p95 latency
+            query: >-
+              histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_latency_bucket{$$__tags}[5m])))

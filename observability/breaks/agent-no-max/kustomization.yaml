@@ -1,0 +1,9 @@
+# The agent without max_size on its batches. A batch may now be larger than the gateway accepts.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../agent]
+configMapGenerator:
+  - name: otel-agent
+    behavior: replace
+    files: [config/agent.yaml]

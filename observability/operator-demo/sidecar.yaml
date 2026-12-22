@@ -1,0 +1,25 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: beside
+  namespace: teashop
+spec:
+  mode: sidecar
+  image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s:0.167.0@sha256:53f16a8cca602d54c74f5f54da68911ee3a18c04a7ad3be7ef8ec5877c50fa51
+  securityContext: # the namespace is under the restricted Pod Security level
+    runAsNonRoot: true
+    allowPrivilegeEscalation: false
+    capabilities: {drop: [ALL]}
+  resources:
+    requests: {cpu: 10m, memory: 64Mi}
+    limits: {memory: 128Mi}
+  config:
+    receivers:
+      otlp: {protocols: {http: {endpoint: "localhost:4318"}}}
+    processors:
+      resource: {attributes: [{key: came.through, value: sidecar, action: upsert}]}
+    exporters:
+      otlp_grpc: {endpoint: otel-gateway.observability.svc:4317, tls: {insecure: true}}
+    service:
+      pipelines:
+        traces: {receivers: [otlp], processors: [resource], exporters: [otlp_grpc]}

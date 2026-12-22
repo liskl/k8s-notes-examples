@@ -1,0 +1,29 @@
+apiVersion: 1
+prune: true
+datasources:
+  - name: Loki
+    type: loki
+    uid: loki
+    access: proxy
+    url: http://loki.observability.svc:3100
+    editable: false
+    jsonData:
+      maxLines: "1000"
+      derivedFields: # log line -> its trace
+        - name: trace_id
+          matcherType: label # the key of structured metadata, not the line
+          matcherRegex: "^trace_id$$"
+          datasourceUid: tempo
+          url: "$${__value.raw}"
+          urlDisplayLabel: Open trace
+    correlations: # log line -> metrics of its service
+      - targetUID: prom
+        label: Request rate of this service
+        description: Requests a second of the service that wrote this line # required
+        type: query
+        config:
+          field: labels # Loki's labels reach Grafana as one JSON field with this name
+          target:
+            expr: sum by (http_route) (rate(http_server_request_duration_seconds_count{service_name="$${service}"}[5m]))
+          transformations:
+            - {type: regex, field: labels, expression: '"service_name":"([^"]+)"', mapValue: service}

@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: otel-agent
+spec:
+  selector:
+    matchLabels: {app: otel-agent}
+  template:
+    metadata:
+      labels: {app: otel-agent}
+    spec:
+      serviceAccountName: otel-agent
+      tolerations:
+        - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+      containers:
+        - name: collector
+          image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s:0.167.0@sha256:53f16a8cca602d54c74f5f54da68911ee3a18c04a7ad3be7ef8ec5877c50fa51
+          args: [--config=/conf/agent.yaml]
+          env:
+            - name: MY_POD_IP
+              valueFrom: {fieldRef: {fieldPath: status.podIP}}
+            - name: KUBE_NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            - {name: GOMEMLIMIT, value: 200MiB}
+          ports:
+            - {name: otlp-grpc, containerPort: 4317}
+            - {name: otlp-http, containerPort: 4318}
+            - {name: metrics, containerPort: 8888}
+          readinessProbe:
+            httpGet: {path: /, port: 13133}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            runAsUser: 0 # containerd writes log files 0640, owned by root
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: config, mountPath: /conf}
+            - {name: varlogpods, mountPath: /var/log/pods, readOnly: true}
+            - {name: state, mountPath: /var/lib/otelcol}
+      volumes:
+        - name: config
+          configMap: {name: otel-agent}
+        - name: varlogpods
+          hostPath: {path: /var/log/pods}
+        - name: state
+          hostPath: {path: /var/lib/otelcol-agent, type: DirectoryOrCreate}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: otel-agent
+spec:
+  selector: {app: otel-agent}
+  internalTrafficPolicy: Local # a Pod talks to the agent on its own node
+  ports:
+    - {name: otlp-grpc, port: 4317, targetPort: otlp-grpc, appProtocol: grpc}
+    - {name: otlp-http, port: 4318, targetPort: otlp-http, appProtocol: http}

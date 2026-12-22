@@ -1,0 +1,16 @@
+# A new service, on its first day.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: samovar
+  namespace: teashop
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  securityContext: {runAsNonRoot: true, runAsUser: 100, seccompProfile: {type: RuntimeDefault}}
+  containers:
+    - name: samovar
+      image: ghcr.io/stefanprodan/podinfo:6.15.0 # on the nodes already, and it has a shell
+      command: [sh, -c, "n=1; while true; do echo cup $n; n=$((n + 1)); sleep 1; done"]
+      resources: {requests: {cpu: 5m, memory: 16Mi}, limits: {memory: 32Mi}}
+      securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
