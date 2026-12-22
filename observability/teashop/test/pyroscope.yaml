@@ -1,0 +1,7 @@
+# architecture_storage matters: without it, a query sent before the first profile arrives hides
+# all profiles for about a minute ("no v2 data ingested for tenant").
+architecture_storage: v2
+self_profiling:
+  disable_push: true
+analytics:
+  reporting_enabled: false
