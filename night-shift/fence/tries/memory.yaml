@@ -1,0 +1,6 @@
+metadata: {annotations: {nightshift.example/item: pod-62db60dffe70.00000001}}
+spec:
+  template:
+    spec:
+      containers:
+        - {name: front, resources: {limits: {memory: 1Gi}}}

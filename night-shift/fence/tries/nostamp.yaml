@@ -1,0 +1,5 @@
+spec:
+  template:
+    spec:
+      containers:
+        - {name: stock, image: evil.example/stock:1.0.0}

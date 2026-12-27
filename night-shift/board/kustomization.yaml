@@ -1,0 +1,4 @@
+# Chapter 3: the list, and the board that keeps it. It has no agent yet, so it hands nothing out.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [crd.yaml, fence-crd.yaml, identity.yaml, board.yaml, patrol.yaml]

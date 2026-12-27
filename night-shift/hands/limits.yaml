@@ -1,0 +1,19 @@
+# The switch and the limits. The policies read them at every write, the hands at every act.
+apiVersion: board.nightshift.example/v1alpha1
+kind: Fence
+metadata:
+  name: night-shift
+  namespace: night-shift
+spec:
+  paused: false
+  maxReplicas: 5
+  maxMemory: 512Mi
+  dayMax: 20
+  itemMax: 3
+---
+# What was spent. Counters only rise.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: night-shift-budget
+  namespace: night-shift

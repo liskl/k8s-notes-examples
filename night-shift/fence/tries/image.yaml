@@ -1,0 +1,6 @@
+metadata: {annotations: {nightshift.example/item: pod-62db60dffe70.00000001}}
+spec:
+  template:
+    spec:
+      containers:
+        - {name: stock, image: evil.example/stock:1.0.0}

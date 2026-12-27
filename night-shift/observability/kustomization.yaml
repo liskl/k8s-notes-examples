@@ -1,0 +1,22 @@
+# Everything Field Guide 12 built, in one apply: the Collector, Loki, Prometheus with its alerts,
+# Alertmanager, Tempo, Pyroscope, Grafana and the tea shop. Grafana is 13.4.1, a security release.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../observability/namespace
+  - ../../observability/gateway/sampled-counted
+  - ../../observability/agent
+  - ../../observability/loki
+  - ../../observability/cluster
+  - ../../observability/prometheus/alerts
+  - ../../observability/kube-state-metrics
+  - ../../observability/alertmanager
+  - ../../observability/tempo
+  - ../../observability/pyroscope
+  - ../../observability/pager
+  - ../../observability/grafana/profiles
+  - ../../observability/shop/profiles
+images:
+  - name: docker.io/grafana/grafana
+    newName: docker.io/grafana/grafana
+    digest: sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7

@@ -1,0 +1,4 @@
+# Chapter 6: five endings, under an identity of their own.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [identity.yaml, limits.yaml, hands.yaml]

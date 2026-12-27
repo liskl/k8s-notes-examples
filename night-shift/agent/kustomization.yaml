@@ -1,0 +1,10 @@
+# Chapter 8: the agent, and the board that knows where to find it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../board, agent.yaml]
+patches:
+  - target: {kind: Deployment, name: board}
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value: [{name: AGENT_URL, value: "http://kagent-controller.kagent.svc.cluster.local:8083/agents/kagent/night-shift"}]

@@ -1,0 +1,4 @@
+# Chapter 2: a namespace of its own, and an identity that can only look.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [namespace.yaml, identity.yaml]

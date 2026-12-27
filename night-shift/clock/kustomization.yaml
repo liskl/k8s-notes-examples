@@ -1,0 +1,8 @@
+# Chapter 9: the patrol runs by itself, every five minutes.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../agent]
+patches:
+  - target: {kind: CronJob, name: patrol}
+    patch: |
+      - {op: replace, path: /spec/suspend, value: false}

@@ -1,0 +1,4 @@
+# Chapter 7: what the cluster itself refuses, whoever asks.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [policies.yaml]

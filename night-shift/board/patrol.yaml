@@ -1,0 +1,26 @@
+# The patrol: every five minutes, whether or not anything rang.
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: patrol, namespace: night-shift}
+spec:
+  schedule: "*/5 * * * *"
+  suspend: true # until the first patrols have been made by hand
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels: {app: patrol}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: {runAsNonRoot: true, runAsUser: 100, seccompProfile: {type: RuntimeDefault}}
+          containers:
+            - name: patrol
+              image: docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+              args: [-sSf, -m, "10", -X, POST, "http://board.night-shift.svc.cluster.local:3000/wake?by=patrol"]
+              securityContext:
+                {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}

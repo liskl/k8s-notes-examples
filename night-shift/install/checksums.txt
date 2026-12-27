@@ -1,0 +1,3 @@
+f5b976de5fd81b217776a983a2481fdb3f1de3be1b049e0f8d6c8af4bb40b98b  kubectl-ate-linux-amd64
+609aa9900dcee152a9e8cc75b9fd6ec57f37e70ed9dfd73c820cf2e2bf310a09  substrate-setup.sql
+ed02e38bd6ae05c6ac9b374610d3728bdb9c8749e238e358b92a146cd1184f59  kagent-setup.sql

@@ -1,0 +1,9 @@
+# Chapter 14: Prometheus reads the time of the board's last look, and one rule calls a person when it grows old.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../observability/prometheus/alerts]
+configMapGenerator:
+  - name: prometheus-config
+    behavior: replace
+    files: [prometheus.yml, rules.yml]

@@ -1,0 +1,2 @@
+metadata: {annotations: {nightshift.example/item: pod-62db60dffe70.00000001}}
+spec: {replicas: 500}
