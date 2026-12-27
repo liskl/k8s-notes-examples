@@ -1,0 +1,271 @@
+# The fence: what the cluster refuses whoever asks. Policies A to D read only what the hands send
+# (matchConditions). Policy E is about everyone who is not a person.
+#
+# Policy A: what the hands may write on a Deployment.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: night-shift-workloads
+spec:
+  failurePolicy: Fail
+  paramKind:
+    apiVersion: board.nightshift.example/v1alpha1
+    kind: Fence
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["apps"]
+      apiVersions: ["v1"]
+      operations: ["UPDATE"]
+      resources: ["deployments"]
+  matchConditions:
+  - name: hands-only
+    expression: "request.userInfo.username == 'system:serviceaccount:night-shift:hands'"
+  variables:
+  - {name: new, expression: object.spec.template.spec}
+  - {name: old, expression: oldObject.spec.template.spec}
+  - {name: words, expression: "oldObject.metadata.?annotations.orValue({})"}
+  - {name: stamp, expression: "object.metadata.?annotations[?'nightshift.example/item'].orValue('')"}
+  # A person's yes names one item and one claim, on the Deployment as it was before this write.
+  - name: saidYes
+    expression: >-
+      variables.stamp != '' &&
+      variables.words[?'nightshift.example/approved'].orValue('') == variables.stamp
+  validations:
+  - expression: "!params.spec.paused"
+    message: "the fence is paused; the hands do not write"
+    reason: Forbidden
+  # A person decides which Deployments the hands may change, by a label, and takes one back with a hold.
+  - expression: "oldObject.metadata.?labels[?'nightshift.example/hands'].orValue('') == 'allowed'"
+    message: "the Deployment is not labelled nightshift.example/hands=allowed"
+    reason: Forbidden
+  - expression: "variables.words[?'nightshift.example/hold'].orValue('') == ''"
+    message: "a person put this Deployment on hold"
+    reason: Forbidden
+  # One claim, one write: the stamp of the last write does not open the door again.
+  - expression: "variables.stamp.matches('^[a-z]+-[0-9a-f]{12}[.][0-9a-f]{8}$')"
+    message: "the write must name its WorkItem in the nightshift.example/item annotation"
+    reason: Forbidden
+  - expression: "variables.stamp != variables.words[?'nightshift.example/item'].orValue('')"
+    message: "the write carries the stamp of an earlier write"
+    reason: Forbidden
+  - expression: "object.spec.replicas >= 1 && object.spec.replicas <= params.spec.maxReplicas"
+    message: "replicas outside 1 and the fence's maxReplicas"
+    reason: Invalid
+  # The same containers with the same commands, mounts and probes: the rest is a person's to change.
+  - expression: >-
+      size(variables.new.containers) == size(variables.old.containers) &&
+      variables.new.containers.all(c, variables.old.containers.exists(o, o.name == c.name &&
+        o.?command == c.?command && o.?args == c.?args && o.?ports == c.?ports &&
+        o.?volumeMounts == c.?volumeMounts && o.?lifecycle == c.?lifecycle &&
+        o.?securityContext == c.?securityContext && o.?livenessProbe == c.?livenessProbe &&
+        o.?readinessProbe == c.?readinessProbe && o.?startupProbe == c.?startupProbe))
+    message: "the change adds or removes a container, or touches its command, mounts, ports, probes or securityContext"
+    reason: Forbidden
+  - expression: >-
+      variables.new.containers.all(c, c.?resources.?limits.?memory.hasValue() &&
+        quantity(c.resources.limits.memory).isGreaterThan(quantity('0')) &&
+        !quantity(c.resources.limits.memory).isGreaterThan(quantity(params.spec.maxMemory)))
+    message: "a container without a memory limit, or with one above the fence's maxMemory"
+    reason: Invalid
+  - expression: >-
+      variables.new.containers.all(c, variables.old.containers.exists(o, o.name == c.name &&
+        o.image.find('^([^@]*/)?[^:@/]+') == c.image.find('^([^@]*/)?[^:@/]+')))
+    message: "the image comes from another repository; the hands may only change its tag or digest"
+    reason: Forbidden
+  - expression: >-
+      variables.saidYes ||
+      variables.new.containers.all(c, variables.old.containers.exists(o, o.name == c.name &&
+        o.?env == c.?env && o.?envFrom == c.?envFrom))
+    message: "the change touches a container's settings; the hands may not without a yes"
+    reason: Forbidden
+  - expression: >-
+      variables.new.?initContainers == variables.old.?initContainers &&
+      variables.new.?volumes == variables.old.?volumes &&
+      variables.new.?serviceAccountName == variables.old.?serviceAccountName &&
+      variables.new.?automountServiceAccountToken == variables.old.?automountServiceAccountToken &&
+      variables.new.?securityContext == variables.old.?securityContext &&
+      variables.new.?hostNetwork == variables.old.?hostNetwork &&
+      variables.new.?hostPID == variables.old.?hostPID && variables.new.?hostIPC == variables.old.?hostIPC &&
+      variables.new.?shareProcessNamespace == variables.old.?shareProcessNamespace &&
+      variables.new.?runtimeClassName == variables.old.?runtimeClassName &&
+      variables.new.?nodeSelector == variables.old.?nodeSelector &&
+      variables.new.?tolerations == variables.old.?tolerations &&
+      variables.new.?affinity == variables.old.?affinity &&
+      object.spec.template.metadata.?labels == oldObject.spec.template.metadata.?labels &&
+      object.spec.selector == oldObject.spec.selector && object.spec.strategy == oldObject.spec.strategy
+    message: "the change touches init containers, volumes, labels, the identity, the host or the placement of the Pods"
+    reason: Forbidden
+  - expression: >-
+      object.metadata.?labels.orValue({}) == oldObject.metadata.?labels.orValue({}) &&
+      ['approved', 'hold', 'restart-helps'].all(k,
+        object.metadata.?annotations[?('nightshift.example/' + k)].orValue('') ==
+        variables.words[?('nightshift.example/' + k)].orValue(''))
+    message: "what a person wrote on the Deployment stays as they wrote it"
+    reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: night-shift-workloads
+spec:
+  policyName: night-shift-workloads
+  validationActions: [Deny]
+  paramRef:
+    name: night-shift
+    namespace: night-shift
+    parameterNotFoundAction: Deny
+  # Without its Fence a policy like this refuses everybody's writes, not only the hands': the lookup
+  # comes before the matchConditions. So it is bound to the namespaces a person gave to the night shift.
+  matchResources:
+    namespaceSelector:
+      matchLabels: {nightshift.example/scope: lab}
+---
+# Policy B: everything else is closed to the hands: Deployments of other namespaces, making or deleting
+# one, the scale door beside it (a scale has no place for a stamp), Pods and what hangs on them,
+# ReplicaSets, and the namespaces with their labels. It needs no Fence.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: night-shift-elsewhere
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE", "DELETE"]
+      resources: ["pods", "pods/ephemeralcontainers", "pods/eviction", "namespaces"]
+    - apiGroups: ["apps"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE", "DELETE"]
+      resources: ["replicasets", "deployments", "deployments/scale"]
+  matchConditions:
+  - name: hands-only
+    expression: "request.userInfo.username == 'system:serviceaccount:night-shift:hands'"
+  validations:
+  - expression: >-
+      request.resource.resource == 'deployments' && request.?subResource.orValue('') == '' &&
+      request.operation == 'UPDATE' &&
+      namespaceObject.metadata.?labels[?'nightshift.example/scope'].orValue('') == 'lab'
+    message: "the hands change Deployments in a namespace labelled nightshift.example/scope=lab, and nothing else"
+    reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: night-shift-elsewhere
+spec:
+  policyName: night-shift-elsewhere
+  validationActions: [Deny]
+---
+# Policy C: the budget ConfigMap. The hands raise its day and item counters and nothing else; a
+# counter never falls and no other key changes, so a caller cannot reset the budget by writing it.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: night-shift-budget
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["UPDATE"]
+      resources: ["configmaps"]
+  matchConditions:
+  - name: hands-budget
+    expression: >-
+      request.userInfo.username == 'system:serviceaccount:night-shift:hands' &&
+      request.name == 'night-shift-budget'
+  validations:
+  - expression: >-
+      oldObject.?data.orValue({}).all(k,
+        (k.startsWith('day-') || k.startsWith('item-')) ?
+          (k in object.?data.orValue({}) && int(object.data[k]) >= int(oldObject.data[k])) :
+          (k in object.?data.orValue({}) && object.data[k] == oldObject.data[k]))
+    message: "the budget counters only rise, and no other key of the budget changes"
+    reason: Forbidden
+  - expression: >-
+      object.?data.orValue({}).all(k,
+        k.startsWith('day-') || k.startsWith('item-') || k in oldObject.?data.orValue({}))
+    message: "the hands add no key to the budget except a day or item counter"
+    reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: night-shift-budget
+spec:
+  policyName: night-shift-budget
+  validationActions: [Deny]
+---
+# Policy D: the item. The hands move an item along and write its report. Who holds it, what was offered and
+# whether the repair held is the board's to say, so stolen hands cannot hand themselves work.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: night-shift-items
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["board.nightshift.example"]
+      apiVersions: ["v1alpha1"]
+      operations: ["CREATE", "UPDATE", "DELETE"]
+      resources: ["workitems", "workitems/status"]
+  matchConditions:
+  - name: hands-only
+    expression: "request.userInfo.username == 'system:serviceaccount:night-shift:hands'"
+  validations:
+  - expression: >-
+      request.operation == 'UPDATE' && request.?subResource.orValue('') == 'status' &&
+      object.status.phase in ['Acting', 'Verifying', 'NeedsApproval', 'Reported', 'GaveUp'] &&
+      object.status.?holder == oldObject.status.?holder &&
+      object.status.?tokenHash == oldObject.status.?tokenHash &&
+      object.status.?claimGeneration == oldObject.status.?claimGeneration &&
+      object.status.?offers == oldObject.status.?offers && object.status.?proof == oldObject.status.?proof
+    message: "the hands move an item along; the claim, the offers and the proof are the board's"
+    reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: night-shift-items
+spec:
+  policyName: night-shift-items
+  validationActions: [Deny]
+---
+# Policy E: the words people write for the night shift are for people. No ServiceAccount may set, change
+# or remove them on a Deployment, whatever its RBAC says, and none may make a Deployment that has them.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: night-shift-people-only
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["apps"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["deployments"]
+  matchConditions:
+  - name: a-service-account
+    expression: "request.userInfo.username.startsWith('system:serviceaccount:')"
+  validations:
+  - expression: >-
+      ['approved', 'hold', 'restart-helps'].all(k,
+        object.metadata.?annotations[?('nightshift.example/' + k)].orValue('') ==
+        oldObject.?metadata.?annotations[?('nightshift.example/' + k)].orValue('')) &&
+      object.metadata.?labels[?'nightshift.example/hands'].orValue('') ==
+      oldObject.?metadata.?labels[?'nightshift.example/hands'].orValue('')
+    message: "only a person may write approved, hold, restart-helps or the hands label"
+    reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: night-shift-people-only
+spec:
+  policyName: night-shift-people-only
+  validationActions: [Deny]

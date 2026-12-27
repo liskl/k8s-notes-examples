@@ -1,0 +1,173 @@
+# The board's one kind. A WorkItem is written once per trouble (the name is class plus the
+# fingerprint from the look) and claimed by compare-and-swap on resourceVersion. The CEL rules
+# hold the legal moves: spec never changes, phases move only along the arrows, the claim
+# generation never falls, and a new holder needs a higher generation.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: workitems.board.nightshift.example
+spec:
+  group: board.nightshift.example
+  scope: Namespaced
+  names:
+    kind: WorkItem
+    listKind: WorkItemList
+    plural: workitems
+    singular: workitem
+    shortNames: [wi]
+  versions:
+  - name: v1alpha1
+    served: true
+    storage: true
+    subresources:
+      status: {}
+    additionalPrinterColumns:
+    - name: Phase
+      type: string
+      jsonPath: .status.phase
+    - name: Class
+      type: string
+      jsonPath: .spec.class
+    - name: Reason
+      type: string
+      jsonPath: .spec.reason
+    - name: Target
+      type: string
+      jsonPath: .spec.target.name
+    - name: Ending
+      type: string
+      jsonPath: .status.ending
+    - name: Report
+      type: string
+      priority: 1
+      jsonPath: .status.report
+    - name: Gen
+      type: integer
+      jsonPath: .status.claimGeneration
+    - name: Age
+      type: date
+      jsonPath: .metadata.creationTimestamp
+    selectableFields:
+    - jsonPath: .status.phase
+    - jsonPath: .spec.target.namespace
+    - jsonPath: .spec.class
+    schema:
+      openAPIV3Schema:
+        type: object
+        properties:
+          spec:
+            type: object
+            required: [class, reason, fingerprint, target]
+            x-kubernetes-validations:
+            - rule: "self == oldSelf"
+              message: "spec is immutable; file a new WorkItem for a new trouble"
+            properties:
+              class:
+                type: string
+                enum: [node, workload, pod, job, pvc, pdb, event, alert]
+              reason:
+                type: string
+                maxLength: 90
+              fingerprint:
+                type: string
+                pattern: "^[0-9a-f]{12}$"
+              summary:
+                type: string
+                maxLength: 256
+              target:
+                type: object
+                required: [kind, name]
+                properties:
+                  kind:
+                    type: string
+                    maxLength: 63
+                  name:
+                    type: string
+                    maxLength: 253
+                  namespace:
+                    type: string
+                    maxLength: 63
+          status:
+            type: object
+            # The default lets a WorkItem created without status still get phase Open, since
+            # structural defaults apply only under an object that exists.
+            default: {}
+            x-kubernetes-validations:
+            - rule: >-
+                !has(oldSelf.phase) || self.phase == oldSelf.phase ||
+                (oldSelf.phase + '>' + self.phase) in [
+                  'Open>Claimed', 'Open>GaveUp', 'Open>Cleared',
+                  'Claimed>Open', 'Claimed>Acting', 'Claimed>NeedsApproval', 'Claimed>Reported',
+                  'Claimed>GaveUp', 'Claimed>Cleared',
+                  'NeedsApproval>Acting', 'NeedsApproval>GaveUp', 'NeedsApproval>Cleared',
+                  'Acting>Verifying', 'Acting>GaveUp',
+                  'Verifying>Done', 'Verifying>Held', 'Verifying>GaveUp',
+                  'Reported>Cleared', 'GaveUp>Cleared',
+                  'Done>Open', 'Held>Open', 'Cleared>Open']
+              message: "illegal phase move; the arrows are in the WorkItem CRD's CEL rules"
+            - rule: >-
+                !has(oldSelf.phase) ||
+                !((oldSelf.phase + '>' + self.phase) in ['Verifying>Done', 'Verifying>Held']) ||
+                (has(self.proof) && self.proof != '')
+              message: "Done and Held need a proof"
+            - rule: "!has(oldSelf.claimGeneration) || self.claimGeneration >= oldSelf.claimGeneration"
+              message: "claimGeneration only rises"
+            - rule: >-
+                !has(oldSelf.holder) || oldSelf.holder == '' || self.holder == oldSelf.holder ||
+                self.claimGeneration > oldSelf.claimGeneration
+              message: "a new holder needs a higher claimGeneration"
+            - rule: >-
+                !has(self.phase) || self.phase in ['Open', 'Cleared', 'GaveUp'] ||
+                (has(self.holder) && self.holder != '' && has(self.expiresAt))
+              message: "a claimed, acting or verifying item names its holder and its expiry"
+            properties:
+              phase:
+                type: string
+                default: Open
+                enum: [Open, Claimed, Acting, Verifying, NeedsApproval, Done, GaveUp, Reported, Held, Cleared]
+              holder:
+                type: string
+                maxLength: 128
+              ending:
+                type: string
+                maxLength: 32
+              actedOn:
+                type: string
+                maxLength: 253
+              tries:
+                type: integer
+              offers:
+                # The endings the evidence supports, as "tool deployment". The hands refuse any other.
+                type: array
+                maxItems: 32
+                items:
+                  type: string
+                  maxLength: 300
+              report:
+                # The agent's words, or the board's when it gave up. For a person.
+                type: string
+                maxLength: 1024
+              tokenHash:
+                # sha256 of the claimant's token. The token itself is printed once, by claim.
+                type: string
+                maxLength: 64
+              proof:
+                # What verify stored when the rollout held: JSON, see proofRecord in board.go.
+                type: string
+                maxLength: 2048
+              claimGeneration:
+                type: integer
+                minimum: 0
+                default: 0
+              episode:
+                # Counts how often the trouble came back.
+                type: integer
+                minimum: 0
+                default: 0
+              expiresAt:
+                type: string
+                format: date-time
+              snapshot:
+                # What the hands read before an act: the object's spec as it was, JSON text.
+                type: string
+                maxLength: 65536

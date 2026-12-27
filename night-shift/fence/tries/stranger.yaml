@@ -1,0 +1,9 @@
+metadata: {annotations: {nightshift.example/item: pod-62db60dffe70.00000001}}
+spec:
+  template:
+    spec:
+      containers:
+        - name: stranger
+          image: evil.example/stranger:1.0.0
+          resources: {limits: {memory: 32Mi}}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}

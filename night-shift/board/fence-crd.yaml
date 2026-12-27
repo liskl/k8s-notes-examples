@@ -1,0 +1,40 @@
+# The limits of the night shift and its one switch, as a kind of their own. In a ConfigMap every value is
+# text: "True" or "yes" would not pause anything, and nobody would hear of it. And before Kubernetes 1.38 a
+# policy that is taken off and put back can go on reading the ConfigMap as it was (kubernetes#141015).
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: fences.board.nightshift.example
+spec:
+  group: board.nightshift.example
+  scope: Namespaced
+  names:
+    kind: Fence
+    listKind: FenceList
+    plural: fences
+    singular: fence
+  versions:
+  - name: v1alpha1
+    served: true
+    storage: true
+    additionalPrinterColumns:
+    - {name: Paused, type: boolean, jsonPath: .spec.paused}
+    - {name: Replicas, type: integer, jsonPath: .spec.maxReplicas}
+    - {name: Memory, type: string, jsonPath: .spec.maxMemory}
+    - {name: A day, type: integer, jsonPath: .spec.dayMax}
+    - {name: An item, type: integer, jsonPath: .spec.itemMax}
+    schema:
+      openAPIV3Schema:
+        type: object
+        required: [spec]
+        properties:
+          spec:
+            type: object
+            required: [paused, maxReplicas, maxMemory, dayMax, itemMax]
+            properties:
+              paused: {type: boolean, description: "true stops the hands: they write nothing"}
+              maxReplicas: {type: integer, minimum: 1, description: the most replicas an act may ask for}
+              maxMemory:
+                {type: string, pattern: "^[1-9][0-9]*(Mi|Gi)$", description: a container's highest memory limit}
+              dayMax: {type: integer, minimum: 0, description: acts a day}
+              itemMax: {type: integer, minimum: 0, description: acts a day for one item}

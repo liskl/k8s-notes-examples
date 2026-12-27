@@ -1,0 +1,7 @@
+# The CloudNativePG operator 1.30.3, the project's own release file, with the image pinned by digest.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [cnpg-1.30.3.yaml]
+images:
+  - name: ghcr.io/cloudnative-pg/cloudnative-pg
+    digest: sha256:9f17767e19b273220953f92a5554da7ed6b4aef8c99eae64340c3f8215136357

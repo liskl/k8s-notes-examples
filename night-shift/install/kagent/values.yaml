@@ -1,0 +1,55 @@
+config:
+  server:
+    grpcReflection: true
+    # a caller with a ServiceAccount token is that ServiceAccount, not the admin
+    auth:
+      serviceAccount:
+        authority: kubernetes
+  runtimeDefaults:
+    # nobody is there at night to answer a question, and an agent with a shell needs no other tool
+    builtinTools: {disableBash: true, disableAskUser: true}
+    # every agent's traces, metrics and logs go to the Collector of Field Guide 12
+    telemetry:
+      traces: {endpoint: "http://otel-gateway.observability.svc.cluster.local:4317", protocol: grpc}
+      metrics: {endpoint: "http://otel-gateway.observability.svc.cluster.local:4317", protocol: grpc}
+      logs: {endpoint: "http://otel-gateway.observability.svc.cluster.local:4317", protocol: grpc}
+  database:
+    vectorEnabled: true
+controller:
+  substrateClientCertificate:
+    enabled: true
+  volumes:
+    - name: postgres-ca
+      secret:
+        secretName: kagent-postgres-ca
+  volumeMounts:
+    - name: postgres-ca
+      mountPath: /run/postgres-ca
+      readOnly: true
+substrateWorkerPool:
+  create: true
+  replicas: 2
+  workerImage: "ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.1.0"
+  template:
+    resources:
+      requests:
+        cpu: 250m
+        memory: 2Gi
+      limits:
+        cpu: "2"
+        memory: 2Gi
+harnesses:
+  enabled: true
+providers:
+  default: ollama
+  ollama:
+    model: "gemma4:e4b"
+    config:
+      host: http://ollama.models.svc.cluster.local:11434
+      options:
+        num_ctx: "32768"
+kagent-tools:
+  rbac:
+    readOnly: true
+  tools:
+    args: ["--read-only"]

@@ -1,0 +1,29 @@
+{
+  "spec": {
+    "serviceAccountName": "board",
+    "securityContext": {
+      "runAsNonRoot": true,
+      "seccompProfile": {
+        "type": "RuntimeDefault"
+      }
+    },
+    "containers": [
+      {
+        "name": "look",
+        "image": "ghcr.io/liskl/k8s-notes-examples/night-shift:1.0.0@sha256:a65aea99b881a0a4952e12caafadc838007a8be0d04f5f0d769452a036eda231",
+        "args": [
+          "look"
+        ],
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "readOnlyRootFilesystem": true,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+# Grafana's own MCP server, with four kinds of store and no writes. It uses the board's Viewer token.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: grafana-reader, namespace: night-shift}
+spec:
+  selector: {matchLabels: {app: grafana-reader}}
+  template:
+    metadata: {labels: {app: grafana-reader}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: mcp-grafana
+          image: docker.io/grafana/mcp-grafana:2.10.0@sha256:9386f8f1779b6bdbe25e50b54754348bbea39f1e37894f4e1601c18e2cef983d
+          command: [/app/mcp-grafana]
+          args:
+            - --transport=streamable-http
+            - --address=0.0.0.0:8000
+            # kagent asks with the port, the sandboxes through Substrate's gateway without it
+            - "--allowed-hosts=grafana-reader.night-shift.svc.cluster.local:8000,\
+              grafana-reader.night-shift.svc.cluster.local"
+            - --enabled-tools=prometheus,loki,tempo,pyroscope # without this line: every kind it knows
+            - --disable-write
+          env:
+            - {name: GRAFANA_URL, value: "http://grafana.observability.svc.cluster.local:3000"}
+            - name: GRAFANA_SERVICE_ACCOUNT_TOKEN
+              valueFrom: {secretKeyRef: {name: grafana-viewer, key: token}}
+            - {name: GRAFANA_USAGE_STATS, value: disabled} # it reports its use to the maker otherwise
+          ports: [{name: http, containerPort: 8000}]
+          readinessProbe: {tcpSocket: {port: http}}
+          resources: {requests: {cpu: 10m, memory: 64Mi}, limits: {memory: 256Mi}}
+          securityContext:
+            {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: grafana-reader, namespace: night-shift}
+spec:
+  selector: {app: grafana-reader}
+  ports: [{name: http, port: 8000, targetPort: http}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: grafana-reader, namespace: night-shift}
+spec:
+  podSelector: {matchLabels: {app: grafana-reader}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ate-system}}
+          podSelector: {matchLabels: {app: atenet-egress}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kagent}}
+          podSelector: {matchLabels: {app.kubernetes.io/component: controller}}
+      ports: [{port: http}]
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata: {name: grafana-reader, namespace: kagent}
+spec:
+  description: Reads metrics, logs, traces and profiles through Grafana
+  protocol: STREAMABLE_HTTP
+  url: http://grafana-reader.night-shift.svc.cluster.local:8000/mcp
+  timeout: 60s

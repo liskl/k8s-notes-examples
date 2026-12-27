@@ -1,0 +1,48 @@
+# The hands: the five endings, under their own ServiceAccount.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hands
+  namespace: night-shift
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: hands}
+  template:
+    metadata:
+      labels: {app: hands}
+    spec:
+      serviceAccountName: hands
+      securityContext: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: hands
+          image: ghcr.io/liskl/k8s-notes-examples/night-shift:1.0.0@sha256:a65aea99b881a0a4952e12caafadc838007a8be0d04f5f0d769452a036eda231
+          args: [hands]
+          ports: [{name: http, containerPort: 3000}]
+          readinessProbe: {httpGet: {path: /healthz, port: http}}
+          resources: {requests: {cpu: 10m, memory: 32Mi}, limits: {memory: 128Mi}}
+          securityContext:
+            {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: hands, namespace: night-shift}
+spec:
+  selector: {app: hands}
+  ports: [{name: http, port: 3000, targetPort: http}]
+---
+# Every sandbox's traffic leaves through Substrate's egress gateway, so that is the name to admit.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: hands, namespace: night-shift}
+spec:
+  podSelector: {matchLabels: {app: hands}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ate-system}}
+          podSelector: {matchLabels: {app: atenet-egress}}
+        # kagent's controller reads the tool list itself, before any sandbox exists
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kagent}}
+          podSelector: {matchLabels: {app.kubernetes.io/component: controller}}
+      ports: [{port: http}]

@@ -1,0 +1,68 @@
+# Who acts. It may patch Deployments in one namespace, and it cannot file work for itself.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: hands
+  namespace: night-shift
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: hands-items
+  namespace: night-shift
+rules:
+- apiGroups: ["board.nightshift.example"]
+  resources: ["workitems"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["board.nightshift.example"]
+  resources: ["workitems/status"]
+  verbs: ["get", "update"]
+- apiGroups: [""]
+  resources: ["configmaps"]
+  resourceNames: ["night-shift-budget"]
+  verbs: ["get", "update"]
+- apiGroups: ["board.nightshift.example"]
+  resources: ["fences"]
+  resourceNames: ["night-shift"]
+  verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: hands-items
+  namespace: night-shift
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: hands-items
+subjects:
+- kind: ServiceAccount
+  name: hands
+  namespace: night-shift
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: hands-act
+  namespace: teashop
+rules:
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["get", "list", "patch"]
+- apiGroups: ["apps"]
+  resources: ["replicasets"]
+  verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: hands-act
+  namespace: teashop
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: hands-act
+subjects:
+- kind: ServiceAccount
+  name: hands
+  namespace: night-shift

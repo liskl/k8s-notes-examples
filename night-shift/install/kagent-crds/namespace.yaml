@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kagent
+  labels:
+    # Substrate's NetworkPolicies let only labelled namespaces reach its API. Without this label the
+    # kagent controller stops with: dial ate-api "dns:///api.ate-system.svc:443": context deadline exceeded
+    ate.dev/api-access: "true"
