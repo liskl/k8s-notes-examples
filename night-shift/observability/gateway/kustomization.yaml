@@ -1,0 +1,15 @@
+# Field Guide 12's gateway, and one more rule: every run of the agent is kept.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+resources: [../../../observability/gateway/sampled-counted]
+configMapGenerator:
+  - name: otel-gateway
+    behavior: merge
+    files: [night.yaml]
+patches:
+  - target: {kind: Deployment, name: otel-gateway}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --config=/conf/night.yaml

@@ -4,7 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../observability/namespace
-  - ../../observability/gateway/sampled-counted
+  - gateway
   - ../../observability/agent
   - ../../observability/loki
   - ../../observability/cluster

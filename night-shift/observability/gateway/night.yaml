@@ -1,0 +1,9 @@
+# The gateway decides five seconds after a trace began. A model that has to be loaded first answers later
+# than that, so a run of the agent would still look quick and dull, and nine in ten would be dropped.
+processors:
+  tail_sampling:
+    policies: # a list is replaced, not merged: the first is new, the rest are Field Guide 12's
+      - {name: every-run, type: string_attribute, string_attribute: {key: service.name, values: [night-shift]}}
+      - {name: errors, type: status_code, status_code: {status_codes: [ERROR]}}
+      - {name: slow, type: latency, latency: {threshold_ms: 500}}
+      - {name: some-of-the-rest, type: probabilistic, probabilistic: {sampling_percentage: 10}}

@@ -38,6 +38,7 @@ spec:
     First call open_case with the item's name. It gives you a token and the case file.
     Find the cause, then call exactly one of the endings the case file offers, with that token:
     - undo_rollout: the trouble began with this rollout. Roll that Deployment back. It may be another Deployment than the item's.
+      If the hands ask a person first, choose it all the same: choosing it is how the question gets asked.
     - set_memory_limit: the limit is too low for normal work. At most 512 (Mi).
     - restart_rollout: the trouble is the one a person wrote that a restart helps with.
     - scale: there is more traffic than the replicas can carry.
