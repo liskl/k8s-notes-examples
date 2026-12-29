@@ -5,7 +5,7 @@ kind lab.
 
 Everything the book installs is a kustomize layer here, applied with
 `kubectl apply --server-side -k`. Every image the book adds is pinned by digest. The book pins this
-folder by the tag `observability-1.0`.
+folder by the tag `observability-1.1`.
 
 | Folder | Chapter | What it holds |
 |---|---|---|
@@ -29,5 +29,5 @@ folder by the tag `observability-1.0`.
 | `teashop/` | `ghcr.io/liskl/k8s-notes-examples/teashop` | the shop, its customers, the pager and a set of faults to switch on |
 
 Tested on Kubernetes v1.37 (kind) with the Collector v0.167.0, Loki 3.7.11, Prometheus v3.17.0,
-Tempo 3.1.2, Pyroscope 2.5.1 and Grafana 13.4.0. Everything here is for a lab: every store is one
+Tempo 3.1.2, Pyroscope 2.5.1 and Grafana 13.4.1. Everything here is for a lab: every store is one
 Pod, nothing asks for a password but Grafana, and that password is made up.
